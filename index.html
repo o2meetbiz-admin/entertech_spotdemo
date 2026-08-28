@@ -98,6 +98,9 @@
 	.done h2 { font-family: var(--f); font-weight: 800; font-size: 24px; line-height: 1.4; letter-spacing: -.01em; color: var(--cream); }
 	.done h2 b { color: var(--gold-lt); }
 	.done p { font-family: var(--f); font-weight: 500; font-size: 16px; line-height: 1.6; color: var(--body); }
+	.countdown { font-family: var(--f); font-weight: 500; font-size: 14px; color: var(--body); margin-top: 6px; }
+	.countdown b { display: inline-block; min-width: 18px; color: var(--gold-lt); font-weight: 900; font-size: 18px; animation: cdpop .4s ease; }
+	@keyframes cdpop { 0% { transform: scale(1.5); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
 	/* KV (#3-1) */
 	#kv { padding: 0; }
 	.kv-bg { position: absolute; inset: 0; background-color: #0A0806;
@@ -180,6 +183,7 @@
 			</div>
 			<h2><b>선택이 완료</b>되었습니다!</h2>
 			<p>정면 화면을 통해<br>가장 많이 선택된 키워드를<br>확인해 보세요!</p>
+			<p class="countdown"><b id="cdNum">3</b>초 후 행사 정보 페이지로 돌아갑니다</p>
 		</div>
 	</section>
 
@@ -218,15 +222,28 @@
 	// 화면 전환
 	var order = { 1: 's1', 2: 's2', 3: 's3', 4: 'kv' };
 	var dotIndex = { 1: 0, 2: 1, 3: 2, 4: 2 };
+	var cdTimer = null;
 	function go(step) {
 		document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
 		document.getElementById(order[step]).classList.add('active');
 		// 진행 점
 		var dots = document.querySelectorAll('.dot');
 		dots.forEach(function(d,i){ d.classList.toggle('on', i === dotIndex[step]); });
-		// #3 선택완료 → 잠시 후 KV 자동 전환
+		// 기존 카운트다운 정리
+		if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+		// #3 선택완료 → 3초 카운트다운 후 KV 자동 전환
 		if (step === 3) {
-			setTimeout(function(){ go(4); }, 3200);
+			var n = 3;
+			var el = document.getElementById('cdNum');
+			el.textContent = n;
+			cdTimer = setInterval(function(){
+				n--;
+				if (n <= 0) { clearInterval(cdTimer); cdTimer = null; go(4); }
+				else {
+					el.textContent = n;
+					el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'cdpop .4s ease';
+				}
+			}, 1000);
 		}
 	}
 </script>
