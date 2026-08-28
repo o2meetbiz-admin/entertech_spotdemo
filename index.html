@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>엔터테크 서울 2026 · 개막식 시연 참여</title>
+<style>
+	@font-face { font-family: 'Paperlogy'; font-weight: 400; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2'); }
+	@font-face { font-family: 'Paperlogy'; font-weight: 500; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2'); }
+	@font-face { font-family: 'Paperlogy'; font-weight: 700; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2'); }
+	@font-face { font-family: 'Paperlogy'; font-weight: 800; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2'); }
+	@font-face { font-family: 'Paperlogy'; font-weight: 900; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2') format('woff2'); }
+
+	* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+	:root {
+		--gold: #F5A623; --gold-br: #E07E12; --gold-lt: #FFC24B; --gold-soft: #FFE0A0; --ink: #16120B; --dark: #0A0806; --dark-2: #1A130B; --cream: #FFF9EE; --body: #D9C9A8;
+		--f: 'Paperlogy', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	}
+	html, body { height: 100%; }
+	body {
+		font-family: var(--f); background: var(--dark); color: var(--cream); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow: hidden;
+		display: flex; align-items: center; justify-content: center;
+	}
+	/* 모바일 프레임 (데스크탑에선 폰 크기로 중앙) */
+	.phone {
+		position: relative; width: 100%; max-width: 440px; height: 100vh; height: 100dvh; max-height: 940px; overflow: hidden;
+		background: radial-gradient(120% 70% at 50% 0%, #241905 0%, #0A0806 58%);
+		display: flex; flex-direction: column;
+	}
+	@media (min-width: 460px) {
+		.phone { height: 90vh; height: 90dvh; border-radius: 28px; border: 1px solid rgba(245,166,35,.28); box-shadow: 0 40px 100px rgba(0,0,0,.6); }
+	}
+	/* 공통: 화면 */
+	.screen {
+		position: absolute; inset: 0; display: flex; flex-direction: column;
+		padding: calc(56px + env(safe-area-inset-top)) 30px calc(40px + env(safe-area-inset-bottom));
+		opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease, visibility .5s;
+		pointer-events: none;
+	}
+	.screen.active { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+	/* KV 배경 위 콘텐츠 */
+	#s1 .logo, #s1 .mid, #s1 .foot { position: relative; z-index: 2; }
+	#s1 .notice { background: rgba(10,8,6,.72); border-color: rgba(245,166,35,.6); }
+	/* 로고 */
+	.logo { text-align: center; flex: none; }
+	.logo-img { max-width: 230px; width: 78%; height: auto; margin: 0 auto; display: block; }
+	.logo-txt { }
+	.logo-kr { display: none; }
+	.logo-kr .yr { display: block; background: linear-gradient(96deg, #E8A030, #FFC24B 55%, #FFE0A0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #FFC24B; font-size: 40px; }
+	.logo-en { font-family: var(--f); font-weight: 700; font-size: 12px; letter-spacing: .16em; color: var(--gold-lt); margin-top: 8px; }
+	/* 안내 박스 (#1) */
+	.mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; gap: 28px; padding-bottom: 20px; }
+	.notice { border: 1px solid rgba(245,166,35,.5); border-radius: 8px; padding: 30px 26px; background: rgba(245,166,35,.06); }
+	.notice p { font-family: var(--f); font-weight: 700; font-size: 20px; line-height: 1.5; letter-spacing: -.01em; color: var(--cream); }
+	.notice p b { color: var(--gold-lt); }
+	/* 버튼 */
+	.btn {
+		display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: none; cursor: pointer;
+		font-family: var(--f); font-size: 17px; font-weight: 800; color: #1A1206; letter-spacing: -.01em;
+		background: linear-gradient(96deg, var(--gold) 0%, var(--gold-br) 100%); padding: 18px 24px; border-radius: 4px;
+		box-shadow: 0 10px 28px rgba(245,166,35,.34); transition: transform .15s, box-shadow .15s, opacity .2s;
+	}
+	.btn:active { transform: scale(.97); }
+	.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+	.foot { flex: none; }
+	/* #1 첫 화면: 로고 겹침 방지 (이미지 아래로 + 상단 다크) */
+	#s1 .kv-bg {
+		background-image:
+			linear-gradient(180deg, rgba(10,8,6,.85) 0%, rgba(10,8,6,.5) 12%, rgba(10,8,6,0) 24%, rgba(10,8,6,0) 40%, rgba(10,8,6,.55) 52%, rgba(10,8,6,.96) 64%, #0A0806 72%),
+			url('./images/kv.jpg');
+		background-size: 100% auto, 116% auto;
+		background-position: center 15%, center 15%;
+		background-repeat: no-repeat, no-repeat;
+	}
+	.btn-ghost { background: transparent; border: 1.5px solid rgba(245,166,35,.7); color: var(--gold-lt); box-shadow: none; margin-top: 26px; max-width: 280px; }
+	.btn-ghost:active { transform: scale(.97); background: rgba(245,166,35,.12); }
+	/* 헤드 (#2) */
+	.head { flex: none; text-align: center; margin: 22px 0 24px; }
+	.head h2 { font-family: var(--f); font-weight: 800; font-size: 22px; line-height: 1.4; letter-spacing: -.01em; color: var(--cream); }
+	.head h2 b { color: var(--gold-lt); }
+	.count { font-family: var(--f); font-weight: 500; font-size: 13px; color: var(--body); margin-top: 10px; }
+	.count b { color: var(--gold-lt); font-weight: 800; }
+	/* 키워드 그리드 (#2) */
+	.kw-wrap { flex: 1; display: flex; align-items: center; }
+	.kw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+	.kw {
+		font-family: var(--f); font-weight: 700; font-size: 16px; letter-spacing: -.01em; color: var(--gold-soft); cursor: pointer;
+		background: rgba(245,166,35,.08); border: 1.5px solid rgba(245,166,35,.35); border-radius: 999px; padding: 16px 12px; text-align: center;
+		transition: all .18s ease;
+	}
+	.kw:active { transform: scale(.96); }
+	.kw.on { background: linear-gradient(96deg, var(--gold), var(--gold-br)); border-color: var(--gold); color: #1A1206; font-weight: 800; box-shadow: 0 6px 18px rgba(245,166,35,.4); }
+	.hint { flex: none; text-align: center; font-family: var(--f); font-weight: 400; font-size: 12px; color: rgba(217,201,168,.6); margin-top: 16px; }
+	/* 완료 (#3) */
+	.done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 24px; }
+	.done-check { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(145deg, var(--gold), var(--gold-br)); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(245,166,35,.4); }
+	.done-check svg { width: 36px; height: 36px; }
+	.done h2 { font-family: var(--f); font-weight: 800; font-size: 24px; line-height: 1.4; letter-spacing: -.01em; color: var(--cream); }
+	.done h2 b { color: var(--gold-lt); }
+	.done p { font-family: var(--f); font-weight: 500; font-size: 16px; line-height: 1.6; color: var(--body); }
+	/* KV (#3-1) */
+	#kv { padding: 0; }
+	.kv-bg { position: absolute; inset: 0; background-color: #0A0806;
+		background-image:
+			linear-gradient(180deg, rgba(10,8,6,.55) 0%, rgba(10,8,6,0) 14%, rgba(10,8,6,0) 26%, rgba(10,8,6,.5) 40%, rgba(10,8,6,.95) 54%, #0A0806 64%),
+			url('./images/kv.jpg');
+		background-size: 100% auto, 116% auto;
+		background-position: center top, center top;
+		background-repeat: no-repeat, no-repeat; }
+	.kv-inner { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; padding: 40px 30px calc(54px + env(safe-area-inset-bottom)); }
+	.kv-logo-img { width: 74%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+	.kv-logo-kr .yr { display: block; background: linear-gradient(96deg, #E8A030, #FFC24B 55%, #FFE0A0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #FFC24B; font-size: 46px; }
+	.kv-en { font-family: var(--f); font-weight: 700; font-size: 13px; letter-spacing: .16em; color: var(--gold-lt); margin-top: 10px; }
+	.kv-meta { font-family: var(--f); font-weight: 500; font-size: 13px; letter-spacing: .02em; color: #E7D6B6; margin-top: 18px; line-height: 1.7; }
+	.kv-tag { font-family: var(--f); font-weight: 800; font-size: 18px; color: var(--gold-lt); margin-top: 22px; }
+	/* 진행 점 */
+	.dots { position: absolute; top: calc(22px + env(safe-area-inset-top)); left: 0; width: 100%; display: flex; justify-content: center; gap: 7px; z-index: 5; }
+	.dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(245,166,35,.3); transition: background .3s, width .3s; }
+	.dot.on { background: var(--gold); width: 18px; border-radius: 999px; }
+	@media (max-width: 380px) {
+		.screen { padding: 48px 22px 32px; }
+		.logo-kr { font-size: 30px; } .logo-kr .yr { font-size: 35px; }
+		.notice p { font-size: 18px; }
+		.kw { font-size: 15px; padding: 14px 10px; }
+	}
+</style>
+</head>
+<body>
+<div class="phone">
+	<!-- 진행 점 -->
+	<div class="dots" id="dots">
+		<div class="dot on"></div><div class="dot"></div><div class="dot"></div>
+	</div>
+
+	<!-- #1 개막식 시연 안내 (KV 배경) -->
+	<section class="screen active" id="s1">
+		<div class="kv-bg"></div>
+		<div class="logo">
+			<img class="logo-img" src="./images/logo.png" alt="엔터테크 서울 2026">
+			<div class="logo-txt">
+				<div class="logo-kr">엔터테크, 서울<span class="yr">2026</span></div>
+				<div class="logo-en">ENTER-TECH SEOUL 2026</div>
+			</div>
+		</div>
+		<div class="mid">
+			<div class="notice"><p>제시된 키워드를 선택하여<br><b>개막식 시연</b>에 참여하세요!</p></div>
+		</div>
+		<div class="foot">
+			<button class="btn" onclick="go(2)">참여하기</button>
+		</div>
+	</section>
+
+	<!-- #2 키워드 선택 -->
+	<section class="screen" id="s2">
+		<div class="logo">
+			<img class="logo-img" src="./images/logo.png" alt="엔터테크 서울 2026">
+			<div class="logo-txt">
+				<div class="logo-kr">엔터테크, 서울<span class="yr">2026</span></div>
+				<div class="logo-en">ENTER-TECH SEOUL 2026</div>
+			</div>
+		</div>
+		<div class="head">
+			<h2>내일의 엔터테크를 만들 <b>키워드</b>를<br>선택해 주세요</h2>
+			<div class="count"><b id="cnt">0</b>개 선택됨</div>
+		</div>
+		<div class="kw-wrap">
+			<div class="kw-grid" id="kwGrid"></div>
+		</div>
+		<div class="hint">키워드를 선택한 뒤 아래 버튼을 눌러주세요</div>
+		<div class="foot" style="margin-top:20px;">
+			<button class="btn" id="doneBtn" onclick="go(3)" disabled>선택 완료</button>
+		</div>
+	</section>
+
+	<!-- #3 선택 완료 -->
+	<section class="screen" id="s3">
+		<div class="done">
+			<div class="done-check">
+				<svg viewBox="0 0 24 24" fill="none" stroke="#1A1206" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+			</div>
+			<h2><b>선택이 완료</b>되었습니다!</h2>
+			<p>정면 화면을 통해<br>가장 많이 선택된 키워드를<br>확인해 보세요!</p>
+		</div>
+	</section>
+
+	<!-- #3-1 최종 KV -->
+	<section class="screen" id="kv">
+		<div class="kv-bg"></div>
+		<div class="kv-inner">
+			<img class="kv-logo-img" src="./images/logo.png" alt="엔터테크 서울 2026">
+			<div class="kv-en">ENTER-TECH SEOUL 2026</div>
+			<div class="kv-meta">2026. 9. 18(금) &ndash; 9. 20(일)<br>DDP 동대문디자인플라자</div>
+			<div class="kv-tag">내일의 K-콘텐츠를 경험하다</div>
+			<button class="btn btn-ghost" onclick="go(1)">메인으로 돌아가기</button>
+		</div>
+	</section>
+</div>
+
+<script>
+	// 키워드 목록 (행사에 맞게 조정 가능)
+	var KEYWORDS = ['AI', 'XR', '버추얼', 'K-POP', '실감미디어', '홀로그램', '메타버스', '인터랙티브'];
+	var selected = new Set();
+
+	// 키워드 버튼 생성
+	var grid = document.getElementById('kwGrid');
+	KEYWORDS.forEach(function(kw) {
+		var b = document.createElement('div');
+		b.className = 'kw'; b.textContent = kw;
+		b.onclick = function() {
+			if (selected.has(kw)) { selected.delete(kw); b.classList.remove('on'); }
+			else { selected.add(kw); b.classList.add('on'); }
+			document.getElementById('cnt').textContent = selected.size;
+			document.getElementById('doneBtn').disabled = selected.size === 0;
+		};
+		grid.appendChild(b);
+	});
+
+	// 화면 전환
+	var order = { 1: 's1', 2: 's2', 3: 's3', 4: 'kv' };
+	var dotIndex = { 1: 0, 2: 1, 3: 2, 4: 2 };
+	function go(step) {
+		document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+		document.getElementById(order[step]).classList.add('active');
+		// 진행 점
+		var dots = document.querySelectorAll('.dot');
+		dots.forEach(function(d,i){ d.classList.toggle('on', i === dotIndex[step]); });
+		// #3 선택완료 → 잠시 후 KV 자동 전환
+		if (step === 3) {
+			setTimeout(function(){ go(4); }, 3200);
+		}
+	}
+</script>
+</body>
+</html>
