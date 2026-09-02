@@ -82,14 +82,14 @@
 	.count { font-family: var(--f); font-weight: 500; font-size: 13px; color: var(--body); margin-top: 10px; }
 	.count b { color: var(--gold-lt); font-weight: 800; }
 	/* 키워드 그리드 (#2) */
-	.kw-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 2px; margin: 2px 0; }
+	.kw-wrap { flex: 1; display: flex; align-items: center; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 	.kw-wrap::-webkit-scrollbar { width: 4px; }
 	.kw-wrap::-webkit-scrollbar-thumb { background: rgba(245,166,35,.4); border-radius: 4px; }
-	.kw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+	.kw-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; width: 100%; }
 	.kw {
-		font-family: var(--f); font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; color: var(--gold-soft); cursor: pointer;
-		background: rgba(245,166,35,.08); border: 1.5px solid rgba(245,166,35,.35); border-radius: 999px; padding: 13px 10px; text-align: center;
-		transition: all .18s ease;
+		font-family: var(--f); font-weight: 700; font-size: 15px; letter-spacing: -.02em; color: var(--gold-soft); cursor: pointer;
+		background: rgba(245,166,35,.08); border: 1.5px solid rgba(245,166,35,.35); border-radius: 14px; padding: 16px 6px; text-align: center;
+		transition: all .18s ease; white-space: nowrap;
 	}
 	.kw:active { transform: scale(.96); }
 	.kw.on { background: linear-gradient(96deg, var(--gold), var(--gold-br)); border-color: var(--gold); color: #1A1206; font-weight: 800; box-shadow: 0 6px 18px rgba(245,166,35,.4); }
@@ -127,7 +127,7 @@
 		.screen { padding: 48px 22px 32px; }
 		.logo-kr { font-size: 30px; } .logo-kr .yr { font-size: 35px; }
 		.notice p { font-size: 18px; }
-		.kw { font-size: 15px; padding: 14px 10px; }
+		.kw { font-size: 13.5px; padding: 14px 4px; }
 	}
 </style>
 </head>
