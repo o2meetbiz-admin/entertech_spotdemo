@@ -1,0 +1,9 @@
+{
+  "name": "weekly-schedule",
+  "private": true,
+  "type": "module",
+  "description": "팀 주간 일정 대시보드 — Vercel + 구글시트 저장",
+  "engines": {
+    "node": ">=18"
+  }
+}

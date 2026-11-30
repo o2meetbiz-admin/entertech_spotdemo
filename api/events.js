@@ -1,0 +1,76 @@
+// 일정 API — GET 목록 / POST 등록 / PATCH 수정 / DELETE 삭제
+// 실제 저장은 구글시트 안의 Apps Script가 합니다 (apps-script/Code.gs).
+import crypto from 'node:crypto';
+import { callScript, HttpError } from './_lib/script.js';
+import { isAuthed } from './_lib/auth.js';
+import { TAGS, STATUSES, PRIORITIES, rowToEvent, eventToRow, validate, clean, archiveRowsToEvents } from './_lib/schema.js';
+
+const newId = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+
+function body(req) {
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+  return b || {};
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    if (!isAuthed(req)) return res.status(401).json({ error: 'login' });
+
+    if (req.method === 'GET') {
+      const j = await callScript('list');
+      const events = (j.events || [])
+        .filter(r => r && r.some(c => c !== '' && c != null))
+        .map(rowToEvent)
+        .filter(e => e.id && e.date && e.title);
+      const team = (j.team || []).filter(r => r && r[0]).map(r => ({ name: String(r[0]).trim(), rank: String(r[1] || '').trim() }));
+      return res.status(200).json({ events, team, archive: archiveRowsToEvents(j.archive || []), tags: TAGS, statuses: STATUSES, priorities: PRIORITIES });
+    }
+
+    if (req.method === 'POST') {
+      const e = clean(body(req));
+      const err = validate(e);
+      if (err) return res.status(400).json({ error: err });
+      e.id = newId();
+      e.updatedAt = new Date().toISOString();
+      await callScript('create', { row: eventToRow(e) });
+      return res.status(201).json({ event: e });
+    }
+
+    const id = String((req.query && req.query.id) || '');
+    if (!id || id.startsWith('arc-')) return res.status(400).json({ error: '수정할 수 없는 일정이에요' });
+
+    if (req.method === 'PATCH') {
+      const b = body(req);
+      const e = clean(b); // 화면은 항상 일정 전체 내용을 보냅니다
+      const err = validate(e);
+      if (err) return res.status(400).json({ error: err });
+      e.id = id;
+      e.updatedAt = new Date().toISOString();
+      try {
+        await callScript('update', { id, row: eventToRow(e), base: b.baseUpdatedAt || '' });
+      } catch (x) {
+        if (x.status === 409 && x.extra && x.extra.current) return res.status(409).json({ error: x.message, event: rowToEvent(x.extra.current) });
+        throw x;
+      }
+      return res.status(200).json({ event: e });
+    }
+
+    if (req.method === 'DELETE') {
+      try {
+        await callScript('delete', { id, base: (req.query && req.query.base) || '' });
+      } catch (x) {
+        if (x.status === 409 && x.extra && x.extra.current) return res.status(409).json({ error: x.message, event: rowToEvent(x.extra.current) });
+        throw x;
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    return res.status(405).json({ error: '허용되지 않는 요청이에요' });
+  } catch (err) {
+    if (err instanceof HttpError) return res.status(err.status >= 400 && err.status < 600 ? err.status : 502).json({ error: err.message });
+    console.error(err);
+    return res.status(500).json({ error: '서버에서 문제가 생겼어요. 잠시 후 다시 시도해 주세요' });
+  }
+}

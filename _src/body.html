@@ -1,0 +1,83 @@
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow"><span id="team">비즈니스테크팀</span><span id="today-label"></span><span class="pill" id="modepill" hidden>체험 모드</span></div>
+      <h1 id="weekttl">주간 일정</h1>
+    </div>
+    <div class="tools">
+      <div class="group">
+        <button class="arr" id="prev" aria-label="이전 주">‹</button>
+        <div class="lbl" id="weeklbl"></div>
+        <button class="arr" id="next" aria-label="다음 주">›</button>
+        <button id="thisweek">이번 주</button>
+      </div>
+      <div class="seg" id="viewseg">
+        <button data-v="tl" class="on">팀원별</button>
+        <button data-v="day">요일별</button>
+      </div>
+      <button class="ghost" id="themebtn">다크</button>
+      <button class="primary" id="addbtn">+ 일정 추가</button>
+    </div>
+  </div>
+
+  <div class="demo" id="demo"><b>체험 모드</b> · 구글시트에 연결되지 않은 미리보기예요. 등록·수정·드래그를 마음껏 해 보셔도 저장되지 않아요.</div>
+
+  <div class="summary" id="facts"></div>
+
+  <div class="main">
+    <section class="panel">
+      <div class="ph">
+        <div class="filters" id="filters"></div>
+        <span class="hint">일정을 끌어서 옮기거나, 빈 칸을 눌러 바로 추가할 수 있어요</span>
+      </div>
+      <div class="scroll" id="board"><div class="loading">일정을 불러오고 있어요</div></div>
+    </section>
+  </div>
+
+  <aside class="side">
+    <section class="panel">
+      <div class="ph"><h2>회사 일정</h2><span class="hint">가까운 순서대로</span></div>
+      <div id="side-co"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>놓치면 안 되는 일정</h2><span class="hint">주요 PT · 제출·마감 · 클라이언트</span></div>
+      <div id="side-up"></div>
+    </section>
+  </aside>
+
+  <div class="charts">
+    <section class="panel">
+      <div class="ph"><h2>이번 주엔 어떤 일이 많을까요</h2><span class="hint" id="mix-sub"></span></div>
+      <div class="pb" id="mix"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>누가 언제 바쁠까요</h2><span class="hint">0인 칸은 미팅 잡기 좋은 날</span></div>
+      <div class="pb" id="heat"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>요즘 얼마나 바빴을까요</h2><span class="hint">최근 8주 일정 수</span></div>
+      <div class="pb" id="trend"></div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span id="foot-src">구글시트에 저장된 일정을 보여드리고 있어요</span>
+    <span id="foot-sync"></span>
+    <button class="linkbtn" id="logout" hidden>로그아웃</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div id="tip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="login" id="login">
+  <form id="loginform" autocomplete="on">
+    <h2>주간 일정</h2>
+    <p>팀 공용 비밀번호를 입력해 주세요. 한 번 들어오면 30일 동안 유지돼요.</p>
+    <input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" required>
+    <div class="err" id="loginerr"></div>
+    <button class="primary" type="submit" id="loginbtn">들어가기</button>
+  </form>
+</div>
