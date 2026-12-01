@@ -5,6 +5,7 @@ import { callScript, HttpError } from './_lib/script.js';
 import { isAuthed } from './_lib/auth.js';
 import { TAGS, MAX_REPEAT, rowToEvent, eventToRecord, validate, clean, shiftDate, archiveRowsToEvents } from './_lib/schema.js';
 
+const LEGACY_HEADER = ['ID', '날짜', '시작', '종료', '구분', '참석자', '제목', '장소', '중요도', '상태', '메모', '수정시각'];
 const newId = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12);
 
 function body(req) {
@@ -27,9 +28,11 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const j = await callScript('list');
+      // Apps Script가 아직 예전 버전이면 머리글 정보가 없으므로 예전 열 순서로 읽음
+      const header = Array.isArray(j.header) && j.header.length ? j.header : LEGACY_HEADER;
       const events = (j.events || [])
         .filter(r => r && r.some(c => c !== '' && c != null))
-        .map(r => rowToEvent(j.header, r))
+        .map(r => rowToEvent(header, r))
         .filter(e => e.id && e.date && e.title);
       const team = (j.team || []).filter(r => r && r[0]).map(r => ({ name: String(r[0]).trim(), rank: String(r[1] || '').trim() }));
       return res.status(200).json({ events, team, archive: archiveRowsToEvents(j.archive || []), tags: TAGS });
