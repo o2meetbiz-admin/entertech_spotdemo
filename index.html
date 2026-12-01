@@ -359,14 +359,14 @@ svg text{font-family:inherit}
 .ev .with em.more{background:transparent;color:var(--ink3);border:1px dashed var(--line2)}
 
 /* 요일 헤더 고정: 회사 일정 머리 줄과 같은 높이·같은 선에 붙음 */
-.boardhd{position:sticky;top:16px;z-index:6;overflow:hidden;background:var(--sub);margin:0 -1px;border:1px solid transparent;border-bottom:0;border-left-color:var(--line);border-right-color:var(--line)}
+.stickhd{position:sticky;top:16px;z-index:6;background:var(--surf);margin:-1px -1px 0;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -17px 0 1px var(--page)}
+.boardhd{overflow:hidden;background:var(--sub)}
 .boardhd .tl{border-bottom:0}
-.boardhd .hd{height:var(--phH,auto);box-sizing:border-box;align-items:center}
+.boardhd .hd{box-sizing:border-box;align-items:center}
 .boardhd .hd.fold{flex-direction:column;justify-content:center;gap:0;padding:4px 0;line-height:1.25}
 .boardhd .hd:first-child{position:sticky;left:0;z-index:1}
-.boardhd.stuck{border-top-color:var(--line);border-radius:12px 12px 0 0;box-shadow:0 -17px 0 1px var(--page)}
-.boardhd.stuck .hd:first-child{border-top-left-radius:11px}
-.boardhd.stuck .hd:last-child{border-top-right-radius:11px}
+/* 회사 일정 머리 줄 = 필터 줄 높이 */
+.side .panel:first-child>.ph{min-height:var(--phH,auto);box-sizing:border-box}
 /* 상단 이번 주 휴가 */
 .now .abw{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
 .now .abw li{display:flex;gap:10px;align-items:baseline;font-size:13px}
@@ -388,15 +388,72 @@ svg text{font-family:inherit}
 .ev .cont.r{margin-left:auto}
 /* CSO·이사 참석: 오른쪽 위 종 */
 .ev{position:relative}
-.ev.vip .m{padding-right:20px}
-.ev.vip.bar.cont-r .m{padding-right:20px}
-.bell{position:absolute;top:6px;right:7px;width:17px;height:17px;display:grid;place-items:center;color:#d97706;transform-origin:50% 12%;animation:bell-ring 3.2s ease-in-out infinite}
+.ev.vip .m{padding-right:64px}
+.ev.vip.vip-dir .m{padding-right:58px}
+.vipmark{position:absolute;top:5px;right:6px;display:flex;align-items:center;gap:3px}
+.vipmark em{font-style:normal;font-size:10.5px;font-weight:700;line-height:16px;padding:0 5px;border-radius:4px;background:#e5484d;color:#fff;letter-spacing:.02em}
+.bell{position:relative;width:17px;height:17px;display:grid;place-items:center;color:#e5484d;transform-origin:50% 12%;animation:bell-ring 3.2s ease-in-out infinite}
 .bell svg{width:15px;height:15px;fill:currentColor}
-.bell::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid #f59e0b;opacity:0;animation:bell-wave 3.2s ease-out infinite}
+.bell::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid #e5484d;opacity:0;animation:bell-wave 3.2s ease-out infinite}
 @keyframes bell-ring{0%,62%,100%{transform:rotate(0)}66%{transform:rotate(18deg)}70%{transform:rotate(-16deg)}74%{transform:rotate(12deg)}78%{transform:rotate(-8deg)}82%{transform:rotate(4deg)}86%{transform:rotate(0)}}
 @keyframes bell-wave{0%,62%{opacity:0;transform:scale(.7)}68%{opacity:.6}90%,100%{opacity:0;transform:scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.bell,.bell::after{animation:none}}
 .cell.after-lane{min-height:14px}
+
+/* ───────── 인쇄 ───────── */
+.printhd{display:none}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  html,body{background:#fff!important}
+}
+body.printing{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.printing .wrap{padding:0;max-width:none;margin:0}
+body.printing .top,body.printing .demo,body.printing .summary,body.printing .stickhd>.ph,body.printing .charts,body.printing .foot,
+body.printing .scrim,body.printing .drawer,body.printing #tip,body.printing #toast,body.printing .login{display:none!important}
+body.printing .printhd{display:flex;align-items:flex-end;justify-content:space-between;padding:0 2px 8px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+body.printing .printhd div{display:flex;align-items:baseline;gap:10px}
+body.printing .printhd span{font-size:11px;color:var(--ink3)}
+body.printing .printhd b{font-size:19px;font-weight:700;letter-spacing:-.03em}
+body.printing .printhd em{font-style:normal;font-size:13px;font-weight:600;color:var(--ink2)}
+body.printing .printhd small{font-size:10px;color:var(--ink3)}
+body.printing .main{margin-top:0;grid-template-columns:minmax(0,1fr) 210px;gap:10px}
+body.printing .panel{box-shadow:none;border-radius:8px;break-inside:auto}
+body.printing .side{display:flex!important;flex-direction:column;position:static;height:auto!important;gap:10px}
+body.printing .side .panel{flex:none;overflow:visible}
+body.printing #side-co,body.printing #side-up{overflow:visible}
+body.printing .side .ph{padding:8px 12px}
+body.printing .side .li{padding:6px 12px}
+body.printing .side .li .t{font-size:11.5px}
+body.printing .side .empty{padding:8px 12px;font-size:11px}
+body.printing .scroll{overflow:visible}
+body.printing .stickhd{position:static;box-shadow:none;margin:0;border:0;border-radius:8px 8px 0 0;overflow:hidden}
+body.printing .boardhd .hd{height:auto;padding:6px 8px;font-size:11px}
+body.printing .tl{min-width:0!important;grid-template-columns:76px repeat(5,minmax(0,1fr)) repeat(2,26px)!important}
+body.printing.we-open .tl{grid-template-columns:76px repeat(7,minmax(0,1fr))!important}
+body.printing .rn{padding:6px 6px 6px 10px;position:static}
+body.printing .rn b{font-size:11.5px}
+body.printing .rn small,body.printing .rn b em{font-size:9.5px}
+body.printing .bsep{padding:3px 10px;font-size:10px}
+body.printing .cell{padding:4px;gap:4px;min-height:28px}
+body.printing .cell.lane{padding:4px 4px 0}
+body.printing .cell.after-lane{min-height:8px}
+body.printing .ev{padding:4px 6px 5px;border-radius:5px;box-shadow:none;break-inside:avoid}
+body.printing .ev.bar{margin:4px 4px 0}
+body.printing .ev .m{font-size:9.5px;gap:1px 4px}
+body.printing .ev .tt{font-size:11px;margin-top:1px}
+body.printing .ev .pl,body.printing .ev .memo{font-size:9.5px}
+body.printing .ev .memo{padding:3px 5px;margin-top:3px}
+body.printing .ev .with{margin-top:3px;padding-top:3px;gap:2px}
+body.printing .ev .with em,body.printing .ev .with span{font-size:9px;line-height:14px}
+body.printing .ev .badge{font-size:9px;line-height:13px}
+body.printing .bell,body.printing .bell::after{animation:none}
+body.printing .vipmark{top:3px;right:3px}
+body.printing .vipmark em{font-size:9px;line-height:13px}
+
+/* 참석자 칩은 한 줄만 — 넘치면 '외 N명' */
+.ev .with{flex-wrap:nowrap;overflow:hidden}
+.ev .with em{flex:none;white-space:nowrap}
+.ev .with em[hidden]{display:none}
 
 </style>
 </head>
@@ -418,22 +475,26 @@ svg text{font-family:inherit}
         <button data-v="tl" class="on">팀원별</button>
         <button data-v="day">요일별</button>
       </div>
+      <button class="ghost" id="printbtn">인쇄</button>
       <button class="ghost" id="themebtn">다크</button>
       <button class="primary" id="addbtn">+ 일정 추가 <kbd>N</kbd></button>
     </div>
   </div>
 
+  <div class="printhd" id="printhd"></div>
   <div class="demo" id="demo"><b>체험 모드</b> · 구글시트에 연결되지 않은 미리보기예요. 등록·수정·드래그를 마음껏 해 보셔도 저장되지 않아요.</div>
 
   <div class="summary" id="facts"></div>
 
   <div class="main">
     <section class="panel">
+      <div class="stickhd" id="stickhd">
       <div class="ph">
         <div class="filters" id="filters"></div>
         <span class="hint">끌어서 옮기기 · 빈 칸 눌러 추가 · N 키로 빠른 입력</span><button class="fl wtg" id="wetoggle">주말 펼치기</button>
       </div>
       <div class="boardhd" id="boardhd"></div>
+      </div>
       <div class="scroll" id="board"><div class="loading">일정을 불러오고 있어요</div></div>
     </section>
     <aside class="side">
@@ -547,8 +608,9 @@ function normalize(e){
 }
 const people=e=>e.owners.filter(o=>o!=='전체');
 const VIP_RANKS=['CSO','이사'];
-const isVip=e=>!e.all&&people(e).some(p=>VIP_RANKS.some(r=>String(RK[p]||'').toUpperCase().includes(r)));
-const BELL='<span class="bell" title="CSO·이사 참석"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a1 1 0 0 1 1 1v.4a4.5 4.5 0 0 1 3.5 4.4v2.6l1.2 1.6a.6.6 0 0 1-.5 1H2.8a.6.6 0 0 1-.5-1l1.2-1.6V7.3A4.5 4.5 0 0 1 7 2.9v-.4a1 1 0 0 1 1-1Z"/><path d="M6.3 13.6h3.4a1.7 1.7 0 0 1-3.4 0Z"/></svg></span>';
+const vipOf=e=>{if(e.all)return '';const rs=people(e).map(p=>String(RK[p]||'').toUpperCase());return VIP_RANKS.find(r=>rs.some(x=>x.includes(r)))||''};
+const isVip=e=>!!vipOf(e);
+const BELL_SVG='<span class="bell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a1 1 0 0 1 1 1v.4a4.5 4.5 0 0 1 3.5 4.4v2.6l1.2 1.6a.6.6 0 0 1-.5 1H2.8a.6.6 0 0 1-.5-1l1.2-1.6V7.3A4.5 4.5 0 0 1 7 2.9v-.4a1 1 0 0 1 1-1Z"/><path d="M6.3 13.6h3.4a1.7 1.7 0 0 1-3.4 0Z"/></svg></span>';
 const ownersTxt=e=>e.all?'전체':e.owners.map(o=>o+(RK[o]?' '+RK[o]:'')).join(', ');
 const byStart=(a,b)=>(a.date+(a.start||'00:00')).localeCompare(b.date+(b.start||'00:00'));
 const dday=ds=>Math.round((fromIso(ds)-today)/86400000);
@@ -758,25 +820,25 @@ function questBadge(e){
 }
 function ev(e,mode,rowKey){
   const c=CONF.has(e.id+'|'+e.date);
-  const vip=isVip(e),bar=!!(e.span&&e._bar);
+  const vipR=vipOf(e),vip=!!vipR,bar=!!(e.span&&e._bar);
   const cls='ev t-'+e.key+(e._saving?' saving':'')+(e.archived?' arc':'')+(vip?' vip':'')+(bar?' bar'+(e._cl?' cont-l':'')+(e._cr?' cont-r':''):'');
   const spanB=e.span&&!bar?'<span class="badge">'+e.span.day+'/'+e.span.total+'일차</span>':'';
   const arcB=e.archived?'<span class="badge">보관</span>':'';
   const attrs=' data-id="'+esc(e.id)+'" data-occ="'+e.date+'" draggable="'+(e.archived?'false':'true')+'"'+(rowKey!=null?' data-row="'+esc(rowKey)+'"':'');
-  const MAXP=5; // 카드에 보여 줄 참석자 수 — 넘으면 '외 N명', 전체는 상세 창에서
-  const chipList=(list,lead)=>{const v=list.slice(0,MAXP).map((x,i)=>'<em'+(lead&&i===0?' class="lead"':'')+'>'+esc(x)+'</em>').join('');return v+(list.length>MAXP?'<em class="more">외 '+(list.length-MAXP)+'명</em>':'')};
+  // 참석자는 카드에 한 줄만 — 넘치면 fitChips()가 '외 N명'으로 줄임 (전체는 상세 창에서)
+  const chipList=(list,lead)=>list.map((x,i)=>'<em'+(lead&&i===0?' class="lead"':'')+'>'+esc(x)+'</em>').join('')+(list.length>1?'<em class="more" hidden></em>':'');
   let chips='';
   if(mode==='band')chips=e.all?'<em class="all">전체</em>':chipList(people(e),true);
   else if(e.all&&rowKey!=='전체')chips='<em class="all">전체</em>';
   else if(!e.all)chips=chipList(people(e).filter(x=>x!==rowKey),false);
   if(bar){
     const per=md(fromIso(e.span.from))+' – '+md(fromIso(e.span.to))+' ('+e.span.total+'일)'+(e._st?' · '+e._st+' 시작':'');
-    return '<button class="'+cls+'"'+attrs+(e._grid?' style="'+e._grid+'"':'')+'>'+(vip?BELL:'')+
+    return '<button class="'+cls+'"'+attrs+(e._grid?' style="'+e._grid+'"':'')+'>'+(vip?'<span class="vipmark" title="'+vipR+' 참석"><em>'+vipR+'</em>'+BELL_SVG+'</span>':'')+
       '<div class="m">'+(e._cl?'<span class="cont">◀ 이어짐</span>':'')+'<i></i><b>'+esc(per)+'</b><span>'+esc(e.tag)+'</span>'+arcB+questBadge(e)+(e._cr?'<span class="cont r">이어짐 ▶</span>':'')+'</div>'+
       '<div class="tt">'+esc(e.title)+(e.place?' <small>· '+esc(e.place)+'</small>':'')+'</div>'+
       (chips?'<div class="with"><span>'+(mode==='band'?'참석':'함께')+'</span>'+chips+'</div>':'')+'</button>';
   }
-  return '<button class="'+cls+'"'+attrs+'>'+(vip?BELL:'')+
+  return '<button class="'+cls+'"'+attrs+'>'+(vip?'<span class="vipmark" title="'+vipR+' 참석"><em>'+vipR+'</em>'+BELL_SVG+'</span>':'')+
     '<div class="m"><i></i><b>'+timeRng(e)+'</b><span>'+esc(e.tag)+'</span>'+spanB+arcB+questBadge(e)+'</div>'+
     (c?'<div class="m" style="margin-top:2px"><span class="warn">▲ 다른 일정과 겹쳐요</span></div>':'')+
     '<div class="tt">'+esc(e.title)+'</div>'+(e.place?'<div class="pl">'+esc(e.place)+'</div>':'')+
@@ -934,16 +996,31 @@ function renderTrend(){
 // 오른쪽 목록 높이 = 화면 높이와 일정표 높이 중 작은 쪽 (일정표보다 길어지지 않게)
 function fitSide(){
   const side=document.querySelector('.side'),panel=$('#board').closest('.panel');if(!side||!panel)return;
-  const ph=side.querySelector('.ph');if(ph&&getComputedStyle(side).position==='sticky')document.documentElement.style.setProperty('--phH',ph.offsetHeight+'px');
-  const h=Math.min(window.innerHeight-32,panel.offsetHeight);
-  side.style.setProperty('--sideH',Math.max(360,h)+'px');
+  if(getComputedStyle(side).position!=='sticky')return;
+  const ph=document.querySelector('#stickhd>.ph');if(ph)document.documentElement.style.setProperty('--phH',ph.offsetHeight+'px');
+  const r=panel.getBoundingClientRect(),top=Math.max(r.top,16);
+  const h=Math.min(window.innerHeight-32,r.bottom-top);
+  side.style.setProperty('--sideH',Math.max(220,Math.round(h))+'px');
 }
 window.addEventListener('resize',()=>fitSide());
+window.addEventListener('scroll',()=>{if(!printing)fitSide()},{passive:true});
 function render(){
   if(MODE==='loading')return;
   expand();computeConf();compute();renderHead();syncFilters();renderFacts();renderBoard();renderSide();renderMix();renderHeat();renderTrend();
-  fitSide();
+  fitSide();fitChips();
 }
+// 참석자 칩을 한 줄에 맞추기: 넘치는 사람은 숨기고 '외 N명'
+function fitChips(){
+  document.querySelectorAll('.tl .ev .with').forEach(w=>{
+    const chips=[...w.querySelectorAll('em:not(.more)')],more=w.querySelector('em.more');
+    chips.forEach(c=>c.hidden=false);if(more)more.hidden=true;
+    if(!more||w.scrollWidth<=w.clientWidth+1)return;
+    more.hidden=false;
+    for(let k=chips.length-1;k>=1;k--){chips[k].hidden=true;more.textContent='외 '+(chips.length-k)+'명';if(w.scrollWidth<=w.clientWidth+1)break}
+  });
+}
+let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitChips,80)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitChips());
 
 /* ───────── 오른쪽 패널: 상세 · 등록 · 수정 ───────── */
 let drawerOpen=false;
@@ -1348,7 +1425,38 @@ function startDemo(){
 boot();
 
 // 요일 헤더가 화면 위에 붙었는지 표시 (붙으면 카드처럼 위 모서리를 둥글게)
-(()=>{const hb=$('#boardhd');const onS=()=>{const r=hb.getBoundingClientRect();hb.classList.toggle('stuck',hb.innerHTML!==''&&Math.abs(r.top-16)<1&&hb.parentElement.getBoundingClientRect().top<15)};window.addEventListener('scroll',onS,{passive:true});window.addEventListener('resize',onS);})();
+
+
+/* ───────── 인쇄 (A4 가로 · 타임테이블 + 회사 일정 · 놓치면 안 되는 일정) ───────── */
+const PAGE_W=1062,PAGE_H=690; // A4 가로에서 여백 8mm를 뺀 크기 (96dpi 기준 px)
+let printing=null;
+function preparePrint(){
+  if(printing)return;
+  const html=document.documentElement,body=document.body,wrap=document.querySelector('.wrap');
+  printing={theme:html.dataset.theme};
+  html.dataset.theme='light';
+  body.classList.add('printing');body.classList.toggle('we-open',!!st.weOpen);
+  const v=st.view==='tl'?'팀원별':'요일별';
+  const n=new Date();
+  $('#printhd').innerHTML='<div><span>'+esc($('#team').textContent)+' · '+v+' 보기</span><b>'+esc($('#weekttl').textContent)+'</b><em>'+esc($('#weeklbl').textContent)+'</em></div><small>'+n.getFullYear()+'. '+(n.getMonth()+1)+'. '+n.getDate()+'. 인쇄</small>';
+  // 한 장에 들어가도록 축소 (너무 작아지면 여러 장으로)
+  // 너비를 PAGE_W/z로 그린 뒤 z배로 줄였을 때 높이가 한 장(PAGE_H)에 들어가는 가장 큰 z를 찾음
+  wrap.style.zoom='';
+  const fits=z=>{wrap.style.width=(PAGE_W/z)+'px';return wrap.scrollHeight*z<=PAGE_H};
+  let z=1;
+  if(!fits(1)){let lo=.56,hi=1;if(!fits(lo))z=lo;else{for(let k=0;k<7;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}z=lo}}
+  wrap.style.width=(PAGE_W/z)+'px';wrap.style.zoom=z;fitChips();
+}
+function endPrint(){
+  if(!printing)return;
+  const html=document.documentElement,wrap=document.querySelector('.wrap');
+  if(printing.theme)html.dataset.theme=printing.theme;else delete html.dataset.theme;
+  document.body.classList.remove('printing','we-open');wrap.style.zoom='';wrap.style.width='';
+  printing=null;fitSide();fitChips();
+}
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('afterprint',endPrint);
+$('#printbtn').onclick=()=>{preparePrint();setTimeout(()=>{window.print();setTimeout(endPrint,300)},60)};
 
 </script>
 </body>
