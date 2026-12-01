@@ -1,16 +1,24 @@
-// 일정 API — GET 목록 / POST 등록 / PATCH 수정 / DELETE 삭제
+// 일정 API — GET 목록 / POST 등록(반복 포함) / PATCH 수정 / DELETE 삭제
 // 실제 저장은 구글시트 안의 Apps Script가 합니다 (apps-script/Code.gs).
 import crypto from 'node:crypto';
 import { callScript, HttpError } from './_lib/script.js';
 import { isAuthed } from './_lib/auth.js';
-import { TAGS, STATUSES, PRIORITIES, rowToEvent, eventToRow, validate, clean, archiveRowsToEvents } from './_lib/schema.js';
+import { TAGS, MAX_REPEAT, rowToEvent, eventToRecord, validate, clean, shiftDate, archiveRowsToEvents } from './_lib/schema.js';
 
+const LEGACY_HEADER = ['ID', '날짜', '시작', '종료', '구분', '참석자', '제목', '장소', '중요도', '상태', '메모', '수정시각'];
 const newId = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12);
 
 function body(req) {
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
   return b || {};
+}
+
+function conflict(res, x) {
+  if (x.status === 409 && x.extra && x.extra.current) {
+    return res.status(409).json({ error: x.message, event: rowToEvent(x.extra.header, x.extra.current) });
+  }
+  return null;
 }
 
 export default async function handler(req, res) {
@@ -20,22 +28,36 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const j = await callScript('list');
+      // Apps Script가 아직 예전 버전이면 머리글 정보가 없으므로 예전 열 순서로 읽음
+      const header = Array.isArray(j.header) && j.header.length ? j.header : LEGACY_HEADER;
       const events = (j.events || [])
         .filter(r => r && r.some(c => c !== '' && c != null))
-        .map(rowToEvent)
+        .map(r => rowToEvent(header, r))
         .filter(e => e.id && e.date && e.title);
       const team = (j.team || []).filter(r => r && r[0]).map(r => ({ name: String(r[0]).trim(), rank: String(r[1] || '').trim() }));
-      return res.status(200).json({ events, team, archive: archiveRowsToEvents(j.archive || []), tags: TAGS, statuses: STATUSES, priorities: PRIORITIES });
+      return res.status(200).json({ events, team, archive: archiveRowsToEvents(j.archive || []), tags: TAGS });
     }
 
     if (req.method === 'POST') {
-      const e = clean(body(req));
+      const b = body(req);
+      const e = clean(b);
       const err = validate(e);
       if (err) return res.status(400).json({ error: err });
-      e.id = newId();
-      e.updatedAt = new Date().toISOString();
-      await callScript('create', { row: eventToRow(e) });
-      return res.status(201).json({ event: e });
+      // 반복: 매주 같은 요일로 N번 (각각 따로 저장되어 하나씩 고치거나 지울 수 있음)
+      const times = Math.max(1, Math.min(MAX_REPEAT, parseInt(b.repeatWeeks, 10) || 1));
+      const now = new Date().toISOString();
+      const list = [];
+      for (let k = 0; k < times; k++) {
+        list.push({
+          ...e,
+          id: newId(),
+          date: shiftDate(e.date, 7 * k),
+          endDate: e.endDate ? shiftDate(e.endDate, 7 * k) : '',
+          updatedAt: now
+        });
+      }
+      await callScript('create', { records: list.map(eventToRecord) });
+      return res.status(201).json({ event: list[0], events: list });
     }
 
     const id = String((req.query && req.query.id) || '');
@@ -49,9 +71,9 @@ export default async function handler(req, res) {
       e.id = id;
       e.updatedAt = new Date().toISOString();
       try {
-        await callScript('update', { id, row: eventToRow(e), base: b.baseUpdatedAt || '' });
+        await callScript('update', { id, record: eventToRecord(e), base: b.baseUpdatedAt || '' });
       } catch (x) {
-        if (x.status === 409 && x.extra && x.extra.current) return res.status(409).json({ error: x.message, event: rowToEvent(x.extra.current) });
+        if (conflict(res, x)) return;
         throw x;
       }
       return res.status(200).json({ event: e });
@@ -61,7 +83,7 @@ export default async function handler(req, res) {
       try {
         await callScript('delete', { id, base: (req.query && req.query.base) || '' });
       } catch (x) {
-        if (x.status === 409 && x.extra && x.extra.current) return res.status(409).json({ error: x.message, event: rowToEvent(x.extra.current) });
+        if (conflict(res, x)) return;
         throw x;
       }
       return res.status(200).json({ ok: true });
