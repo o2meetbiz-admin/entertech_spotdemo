@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>수행기관 등록 따라하기</title>
+<title>수출바우처 수행기관 등록 가이드</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -104,7 +104,7 @@ details.more summary::after{content:'펼치기 ▾'}details.more[open] summary::
  body{font-size:16px}
  .shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
  .side{display:block;position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:26px 18px 30px;background:var(--bg)}
- .side .logo{font-weight:800;font-size:17px;padding:0 10px;border:0;background:none;text-align:left;min-height:44px}
+ .side .logo{font-weight:800;font-size:15px;padding:0 10px;border:0;background:none;text-align:left;min-height:44px}
  .side .sp{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-size:13px;color:var(--sub)}
  .side .sp .track{height:6px}
  .side h5{margin:18px 10px 6px;font-size:13px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between}
@@ -141,10 +141,21 @@ details.more summary::after{content:'펼치기 ▾'}details.more[open] summary::
  .endcta{display:flex!important;gap:8px;max-width:420px;margin:30px auto 0}
 }
 
+
+.dh{font-size:22px;font-weight:800;margin:34px 0 14px}
+table.docs{width:100%;border-collapse:collapse;font-size:15px}
+.docs th{text-align:left;font-size:13px;color:var(--sub);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line)}
+.docs td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.docs td:first-child{width:96px}.docs td:nth-child(4){color:var(--sub);font-size:14px;width:190px}
+.docs td:nth-child(3){width:280px}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.p-r{background:var(--bluebg);color:var(--blue)}.p-o{background:var(--soft);color:var(--sub)}.p-s{background:var(--ambbg);color:var(--amb)}
+.dnote{margin:18px 0 0;padding-left:1.1em;color:var(--sub);font-size:14.5px}.dnote li{margin:3px 0}
+@media(max-width:760px){.docs thead{display:none}.docs tr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.docs td{border:0;padding:0;width:auto!important}.docs td:nth-child(n+3){grid-column:2;font-size:14px;color:var(--sub)}.docs td:empty{display:none}}
 /* scroll mode */
 html{scroll-behavior:smooth;scroll-padding-top:0}
 .scr{padding:56px 0 64px;border-bottom:1px solid var(--line);min-height:88vh}
-.scr.hero{min-height:auto;padding-top:40px}
+.scr.hero{min-height:auto;padding-top:40px;max-width:none}
 .phead{padding:80px 0 10px}
 .phead h2{font-size:clamp(30px,4vw,40px);font-weight:800;margin:4px 0 0;letter-spacing:-.02em}
 .phead p{color:var(--sub);margin:10px 0 0;max-width:66ch}
@@ -320,7 +331,7 @@ const go=i=>{const el=document.getElementById('s'+i);if(el)el.scrollIntoView({be
 function sidebar(){
  const[D,T]=totals(),pc=T?Math.round(D/T*100):0;
  const curPi=curI>=0?SC[curI].pi:-1;
- side.innerHTML=`<button class="logo" data-top>수행기관 등록 따라하기</button><div class="sp"><div class="track"><i style="width:${pc}%"></i></div>${pc}%</div><button class="jump" data-jump>안 끝난 곳으로 이동</button>`+
+ side.innerHTML=`<button class="logo" data-top>수출바우처 수행기관 등록 가이드</button><button class="jump" data-jump>안 끝난 곳으로 이동</button>`+
  PH.map((p,pi)=>{const[d,t]=cntP(pi);
   let h=`<button class="nav phase ${d===t?'ok':''}" data-ph="${pi}"><span class="d">${CHK}</span><span><b>${p.name}</b></span><span style="margin-left:auto;font-size:13px;color:var(--sub)">${d}/${t}</span></button>`;
   if(pi!==curPi)return h;
@@ -331,17 +342,34 @@ function sidebar(){
  const c=side.querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'});
 }
 function heroHTML(){
- return `<section class="scr hero" id="top"><h1>수출바우처 수행기관,<br>하나씩 같이 등록해요</h1><p>전시회/행사/해외영업지원 · 홍보/광고 분야 신청부터 선정 후 활동까지</p>
- <div class="big"><b id="hpct">0%</b><span id="hcnt"></span></div><div class="htrack"><i id="hbar"></i></div>
- <div class="homecta"><button class="btn" style="width:100%" data-jump>시작하기</button></div>
- <div class="cards">${PH.map((p,pi)=>`<button class="card" data-ph="${pi}"><span class="n">${pi+1}</span><span><h3>${nm(pi)}</h3><p>${p.sub} · ${p.steps.length}개 항목</p></span><span class="r" data-pc="${pi}"></span></button>`).join('')}</div>
- <div class="foot"><div><b>막히면 여기로</b><ul>
- <li>전시회/행사/해외영업지원: 중소벤처기업인증원 02-2113-7520</li>
- <li>홍보/광고: 한국디지털광고협회 02-2144-4431</li>
- <li>원클릭 서류제출: 02-3771-1100</li>
- <li>사업 전반: KOTRA 수출바우처팀 02-6004-8400</li></ul></div>
- <div><b>기준 자료</b><ul><li>수행기관 모집공고 (2025.1.15)</li><li>KOTRA 영상 「수행기관 신청 및 협약」 (2025.12)</li><li>통합시스템 매뉴얼 (2022)</li></ul>
-<button class="link" id="reset">처음부터 다시 하기</button></div></div></section>`;
+ const rows=[
+ ['필수','서비스수행계획서','신청 화면에서 직접 작성','분야별 각각'],
+ ['필수','사업수행계획서 파일','서비스 수행계획 칸에 파일 첨부','분야별 각각'],
+ ['필수','사업실적증명서 요약 총괄표','신청 화면에서 양식 받아 작성 후 첨부','분야별 각각'],
+ ['필수','사업실적증명서 세트 (증명서 + 세금계산서 + 계약서, 필요 시 입금증빙)','건별 압축 파일로 첨부','분야별, 계약 1건당 1세트'],
+ ['필수','수행인력 개인별 최종 학위증명서 (또는 인정 전문자격증)','인력 전문성 칸에 파일 첨부','분야별 수행인력 전원'],
+ ['필수','수행인력 개인별 국민연금가입자증명서 (대체: 건강보험 자격득실확인서)','인력 전문성 칸에 파일 첨부','분야별 수행인력 전원'],
+ ['필수','사업자등록증명','원클릭 서류제출 (막히면 직접 첨부)',''],
+ ['필수','표준재무제표증명원','원클릭 서류제출 (막히면 직접 첨부)',''],
+ ['필수','4대사회보험가입자명부','원클릭 서류제출 (막히면 직접 첨부)',''],
+ ['필수','국세 및 지방세 완납증명','원클릭 서류제출 (막히면 직접 첨부)',''],
+ ['필수','특수관계기업 여부 등 확인서','신청 화면에서 확인·동의',''],
+ ['필수','기업·개인 신용정보 수집·이용·제공·조회 동의서','신청 화면에서 체크',''],
+ ['필수','부패방지서약서','신청 화면에서 확인·동의',''],
+ ['신청 화면','사업자등록증 파일','1단계 기업 기본정보에 첨부','50MB 이하'],
+ ['신청 화면','통장사본','1단계 계좌정보에 첨부','50MB 이하'],
+ ['신청 화면','견적서 또는 단가표','서비스 가격정보에 첨부','분야별 각각'],
+ ['선택','공정위 법 위반사실 확인서','선택서류 첨부','미제출 시 감점(−5)'],
+ ['선택','장애인고용 우수사업주 인증서','선택서류 첨부','해당 시 가점'],
+ ['선택','지원분야 관련 특허증·저작권 등록증','선택서류 첨부','해당 시 가점'],
+ ['선택','지원분야 관련 창업경진대회 상장','선택서류 첨부','해당 시 가점'],
+ ['선택','경영혁신형 중소기업/벤처기업 인증서','선택서류 첨부','해당 시 가점'],
+ ['선택','전문무역상사 지정서','선택서류 첨부','해당 시 가점'],
+ ['준비','공동인증서 (범용 또는 용도제한)','회원가입·협약서 서명에 사용','발급 2~3일 소요']];
+ return `<section class="scr hero" id="top"><h1>수출바우처 수행기관 등록 가이드</h1>
+ <h2 class="dh">필요 서류 일람</h2>
+ <table class="docs"><thead><tr><th>구분</th><th>서류</th><th>제출 방법</th><th>비고</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r[0]==='필수'?'req':''}"><td><span class="pill p-${r[0]==='필수'?'r':r[0]==='선택'?'o':'s'}">${r[0]}</span></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
+ <ul class="dnote"><li>모든 서류는 신청일 기준 유효하고 발급 1개월 이내여야 합니다.</li><li>필수서류를 빠뜨리면 보완 요청 없이 선정에서 제외됩니다.</li><li>분야별 서류는 전시회/행사/해외영업지원, 홍보/광고 두 분야 각각 준비합니다.</li></ul></section>`;
 }
 function scrHTML(i){
  const s=SC[i],ps=phaseScreens(s.pi),pos=ps.findIndex(x=>x[1]===i)+1,p=PH[s.pi];
