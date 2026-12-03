@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수행기관 등록 따라하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 토스처럼 한 화면에 한 가지, 짧고 친절하게
+   IDEA: 앱의 단계형 온보딩 — 체크하고 [다음]을 누르면 끝
+   PICTURE: 각 화면의 실제 신청 화면 캡처
+   COLOUR and TYPE: 흰 바탕, 잉크 #191f28, 블루 #3182f6, 회색 카드 #f2f4f6 / Paperlogy → Noto Sans KR
+   LAYOUT: 가운데 좁은 한 칸, 하단 고정 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#191f28,#eceef1);--sub:light-dark(#6b7684,#9aa3ae);--soft:light-dark(#f2f4f6,#1d2024);--line:light-dark(#e5e8eb,#2a2e33);--blue:#3182f6;--bluebg:light-dark(#e8f3ff,#13263f);--red:light-dark(#e42939,#ff6b77);--redbg:light-dark(#fff0f1,#3a1519);--amb:light-dark(#b86e00,#ffc35c);--ambbg:light-dark(#fff6e5,#33270f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Paperlogy','Noto Sans KR',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:600px;margin:auto;min-height:100vh;padding:0 22px 140px}
+.bar{position:sticky;top:0;background:var(--bg);z-index:5;padding:14px 0 10px;display:flex;align-items:center;gap:12px}
+.back{border:0;background:none;width:44px;height:44px;margin-left:-10px;border-radius:12px;font-size:24px;line-height:1}
+.back:hover{background:var(--soft)}
+.track{flex:1;height:6px;background:var(--soft);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .3s}
+.cnt{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.eyebrow{font-size:15px;color:var(--blue);font-weight:700;margin:18px 0 6px}
+h1{font-size:clamp(25px,6vw,30px);line-height:1.3;font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:10px 0 0;font-size:16.5px}
+.shot{margin:22px 0 4px;border-radius:16px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.shot img{display:block;width:100%;height:auto;cursor:zoom-in}
+.shot small{display:block;padding:8px 14px;font-size:13px;color:var(--sub)}
+.list{margin:22px 0 0;display:flex;flex-direction:column;gap:2px}
+.it{display:flex;gap:14px;align-items:flex-start;padding:14px 12px;margin:0 -12px;border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.it:hover{background:var(--soft)}
+.it input{position:absolute;opacity:0;pointer-events:none}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px;transition:.15s}
+.dot svg{opacity:0}
+.it input:checked~.dot{background:var(--blue);border-color:var(--blue)}
+.it input:checked~.dot svg{opacity:1}
+.it input:checked~.tx{color:var(--sub)}
+.it input:focus-visible~.dot{outline:2px solid var(--blue);outline-offset:2px}
+.tx{font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--ambbg);color:var(--amb);vertical-align:2px;white-space:nowrap}
+.box{margin-top:20px;border-radius:16px;padding:16px 18px;font-size:15.5px;background:var(--soft)}
+.box b{display:block;margin-bottom:4px}
+.box ul{margin:0;padding-left:1.1em}.box li{margin:3px 0}
+.box.warn{background:var(--redbg)}.box.warn b{color:var(--red)}
+.box.chk{background:var(--ambbg)}.box.chk b{color:var(--amb)}
+.box.tip b{color:var(--blue)}
+details.more{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
+details.more summary{list-style:none;cursor:pointer;color:var(--sub);font-size:15px;padding:10px 0;display:flex;justify-content:space-between}
+details.more summary::after{content:'펼치기 ▾'}details.more[open] summary::after{content:'접기 ▴'}
+.ref{font-size:15px}.ref h4{margin:6px 0 8px;font-size:16px}
+.ref ul{margin:0;padding-left:1.1em}.ref li{margin:3px 0}
+.ref table{width:100%;border-collapse:collapse;font-size:14px}
+.ref th,.ref td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
+.ref th{color:var(--sub);font-weight:500}.ref td.n{text-align:right;white-space:nowrap}
+.ref p{font-size:14px!important}
+.noshot{border-radius:16px;background:var(--soft);padding:18px;color:var(--sub);font-size:15px;text-align:center;margin-bottom:10px}
+.cta{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:22px 22px max(18px,env(safe-area-inset-bottom))}
+.cta div{max-width:556px;margin:auto;display:flex;gap:8px}
+.btn{flex:1;border:0;border-radius:16px;min-height:56px;font-size:17px;font-weight:700;background:var(--blue);color:#fff;transition:.15s}
+.btn.sec:disabled{opacity:.5;cursor:default}
+.btn:disabled{background:light-dark(#b6d4fc,#1f3a5f);color:light-dark(#fff,#8aa6c8);cursor:default}
+.btn.sec{flex:0 0 auto;padding:0 18px;background:var(--soft);color:var(--sub);font-weight:500}
+.btn:focus-visible,.back:focus-visible,.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* home */
+.hero{padding:34px 0 8px}
+.hero p{color:var(--sub);margin:10px 0 0}
+.big{display:flex;align-items:baseline;gap:8px;margin:26px 0 10px}
+.big b{font-size:44px;font-weight:800;color:var(--blue);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big span{color:var(--sub)}
+.htrack{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.htrack i{display:block;height:100%;background:var(--blue)}
+.cards{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.card{display:flex;gap:16px;align-items:center;text-align:left;border:0;background:var(--soft);border-radius:20px;padding:20px}
+.card .n{flex:none;width:44px;height:44px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:18px}
+.card.done .n{background:var(--blue);color:#fff}
+.card h3{margin:0;font-size:18px}.card p{margin:2px 0 0;font-size:14.5px;color:var(--sub)}
+.card .r{margin-left:auto;font-size:14px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{margin-top:30px;font-size:14px;color:var(--sub)}
+.foot b{color:var(--ink)}
+.foot ul{padding-left:1.1em;margin:6px 0 16px}
+.link{border:0;background:none;color:var(--sub);text-decoration:underline;font-size:14px;padding:10px 0;min-height:44px}
+.end{text-align:center;padding-top:80px}
+.end .ok{width:84px;height:84px;border-radius:50%;background:var(--blue);display:grid;place-items:center;margin:0 auto 24px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lb.on{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.dlg.on{display:flex}
+.dlg>div{background:var(--bg);border-radius:24px 24px 0 0;padding:28px 22px max(22px,env(safe-area-inset-bottom));width:100%;max-width:600px}
+.dlg h2{margin:0 0 6px;font-size:22px}.dlg p{margin:0 0 20px;color:var(--sub)}
+.dlg .row{display:flex;gap:8px}
+
+/* PC */
+.side{display:none}
+.pcta,.homecta,.endcta,.keys{display:none}
+@media(min-width:1000px){
+ body{font-size:16px}
+ .shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+ .side{display:block;position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:26px 18px 30px;background:var(--bg)}
+ .side .logo{font-weight:800;font-size:17px;padding:0 10px;border:0;background:none;text-align:left;min-height:44px}
+ .side .sp{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-size:13px;color:var(--sub)}
+ .side .sp .track{height:6px}
+ .side h5{margin:18px 10px 6px;font-size:13px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between}
+ .nav{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:10px;font-size:14.5px;min-height:38px}
+ .nav:hover{background:var(--soft)}
+ .nav.cur{background:var(--bluebg);color:var(--blue);font-weight:700}
+ .nav .d{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+ .nav.ok .d{background:var(--blue);border-color:var(--blue)}
+ .nav .d svg{width:10px;height:10px}
+ .nav .d svg{opacity:0}.nav.ok .d svg{opacity:1}
+ .nav.phase{margin-top:10px;font-size:15px}
+ .side .sub{padding-left:14px;border-left:2px solid var(--soft);margin:4px 0 6px 18px}
+ .side .sub .nav{font-size:14px}
+ .app{max-width:1180px;padding:0 48px 60px;margin:0}
+ .bar .back{display:none}
+ .bar{padding:26px 0 8px}
+ .cta{display:none}
+ .two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:26px}
+ .two .shot{margin:0;position:sticky;top:20px}
+ .two.noimg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .two.solo{grid-template-columns:minmax(0,760px)}
+ .panel .list{margin-top:0}
+ .pcta{display:flex;gap:8px;margin-top:24px;position:sticky;bottom:20px;background:var(--bg);padding-top:10px}
+ .pcta .btn{min-height:54px}
+ .keys{display:block;font-size:13px;color:var(--sub);margin-top:10px}
+ h1{font-size:32px}
+ .hero{padding:56px 0 6px;max-width:720px}
+ .cards{flex-direction:row}
+ .cards .card{flex:1;flex-direction:column;align-items:flex-start;padding:24px;min-height:190px}
+ .cards .card .r{margin:auto 0 0}
+ .homecta{display:block!important;margin-top:24px;max-width:320px}
+ .foot{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;margin-top:44px}
+ .end{padding-top:120px}
+ .endcta{display:flex!important;gap:8px;max-width:420px;margin:30px auto 0}
+}
+
+/* scroll mode */
+html{scroll-behavior:smooth;scroll-padding-top:0}
+.scr{padding:56px 0 64px;border-bottom:1px solid var(--line);min-height:88vh}
+.scr.hero{min-height:auto;padding-top:40px}
+.phead{padding:80px 0 10px}
+.phead h2{font-size:clamp(30px,4vw,40px);font-weight:800;margin:4px 0 0;letter-spacing:-.02em}
+.phead p{color:var(--sub);margin:10px 0 0;max-width:66ch}
+.phead .eyebrow{margin:0}
+.scr .eyebrow{margin-top:0}
+.pnav{display:flex;gap:8px;margin-top:24px}
+.pnav .btn{min-height:52px}
+.pnav .btn.sec{flex:0 0 auto;padding:0 22px}
+.hint{font-size:13.5px;color:var(--sub);margin-top:10px}.hint.ok{color:var(--blue);font-weight:700}
+.side .jump{margin:10px 10px 6px;width:calc(100% - 20px);border:0;border-radius:12px;background:var(--bluebg);color:var(--blue);font-weight:700;font-size:14px;min-height:42px}
+.app{padding-bottom:80px}
+@media(max-width:999px){.homecta{display:block!important;margin-top:20px}.foot{margin-top:30px}.two{margin-top:20px}.two>.lc{margin-bottom:16px}.scr{min-height:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<div class="shell"><aside class="side" id="side"></aside><div class="app" id="app"></div></div>
+<div class="lb" id="lb" role="dialog" aria-label="화면 크게 보기"><img id="lbImg" alt=""></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><h2>처음부터 다시 할까요?</h2><p>모든 체크가 지워져요.</p><div class="row"><button class="btn sec" id="dNo" style="flex:1">취소</button><button class="btn" id="dYes">다시 하기</button></div></div></div>
+
+<script>
+{
+const C='<span class="tag t-chk">확인 필요</span>';
+const V='v',M='m',N='n';
+const ref=(h,body)=>`<div class="ref"><h4>${h}</h4>${body}</div>`;
+const ul=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+
+const PH=[
+{id:'before',name:'1. 신청 전 체크',sub:'자격·서류·내용 준비',desc:'신청 화면을 열기 전에 끝내 둘 일입니다. 서류는 발급 1개월 이내만 인정되니 제출 예정일에서 역산해 발급하세요.',steps:[
+{t:'신청 자격 확인',src:N,left:ref('신청 제외 대상 (공고문)',ul(['금융기관 불량거래처 제재 중인 기업 (회생인가 등 재기지원 인정 기업은 가능)','휴·폐업 중인 기업','정부·공공기관 사업참여 제한 중인 기업 또는 그 특수관계기업','수출바우처사업 참여제한 중인 기업 및 그 특수관계기업','수출바우처 참여기업으로 참가 중인 기업 또는 그 특수관계기업','국세·지방세 체납 중인 기업'])+'<p style="margin:8px 0 0;font-size:13px;color:var(--sub)">특수관계기업 예: 대표자가 같은 회사, 대표자끼리 배우자·직계존비속인 회사 (관리지침 제2조 제22·23호)</p>'),
+ lead:'하나라도 해당하면 신청할 수 없습니다. 모두 "아니다"여야 다음으로 넘어갑니다.',
+ items:['휴업·폐업 중이 아니다','국세·지방세 체납이 없다','금융기관 불량거래처로 제재받고 있지 않다','정부·공공기관 사업참여 제한 중이 아니다 (특수관계기업 포함)','수출바우처사업 참여제한 중이 아니다 (특수관계기업 포함)','우리 회사와 특수관계기업이 지금 수출바우처 참여기업(바우처를 받아 쓰는 쪽)으로 참가 중이 아니다','대한민국 사업자등록이 된 법인 또는 개인사업자다'],
+ notes:[['tip','알아 둘 것',['수임한도는 신청 때 낸 최신년도 매출액의 1배이고, 협약 기간 중 바꿀 수 없습니다. 매출이 낮으면 선정돼도 수임이 어려울 수 있습니다.']]]},
+{t:'신청 분야와 우선순위 정하기',src:N,left:ref('두 분야의 서비스 범위 (공고문)','<table><tr><th>분야</th><th>범위</th></tr><tr><td>⑦ 전시회/행사/해외영업지원</td><td>해외전시회, 국내개최 국제전시회 참가, 현지 바이어 매칭 상담회·세미나·제품시연회, 해외바이어 국내초청 미팅·설명회·세미나, 세일즈랩 등</td></tr><tr><td>⑩ 홍보/광고</td><td>기업·제품·브랜드 TV·PPL, 신문·잡지(온라인 포함) 홍보/광고, SNS마케팅, 바이럴 마케팅, 인플루언서 활용 마케팅 등</td></tr></table>'),
+ lead:'두 분야 모두 신청서 한 장에 넣어 한 번에 제출합니다.',
+ items:['신청 분야 확정: 전시회/행사/해외영업지원, 홍보/광고','1지망·2지망 순서 결정 (두 분야가 다 합격하면 이 순서를 반영해 선정)','한 수행기관은 대분류 기준 최대 3개 분야까지라는 점 확인','두 분야 모두 별도 신청자격 요건이 없는 분야임을 확인 (디자인개발·국제운송 등만 별도 자격)','분야마다 서비스수행계획서를 각각 내야 한다는 점 확인','공지사항의 KOTRA·중진공 정산가이드에서 두 분야의 정산 불가 항목 확인 (공고: 신청 전 반드시 숙지)'],
+ notes:[['warn','주의',['사업신청은 한 번만 가능합니다. 한 분야만 내고 제출하면 나머지 분야를 같은 신청에 추가할 수 없습니다.']]]},
+{t:'분야별 실적 고르기',src:N,left:ref('실적 인정 기간 (최근 3년, 신청월 기준)','<table><tr><th>신청월</th><th>인정되는 계약 기간</th></tr><tr><td>12월·1월</td><td>3년 전 12월 ~ 올해 11월</td></tr><tr><td>2월·3월</td><td>3년 전 2월 ~ 올해 1월</td></tr><tr><td>4월·5월</td><td>3년 전 4월 ~ 올해 3월</td></tr><tr><td>6월·7월</td><td>3년 전 6월 ~ 올해 5월</td></tr><tr><td>8월·9월</td><td>3년 전 8월 ~ 올해 7월</td></tr><tr><td>10월·11월</td><td>3년 전 10월 ~ 올해 9월</td></tr></table><p style="margin:8px 0 0;font-size:13px;color:var(--sub)">수행경력 만점 기준: 15건 / 4억 원 (20점). 계약이 이 기간 안에 시작하고 끝나야 합니다.</p>'),
+ lead:'실적은 필수서류입니다. 빠지면 보완 요청 없이 선정에서 제외됩니다.',
+ items:['전시회/행사/해외영업지원 실적 후보 목록 작성','홍보/광고 실적 후보 목록 작성','각 계약이 최근 3년 안에 시작하고 완료됐는지 확인','계약서에 세부 과업 내용이 적혀 있어 해당 분야 실적임이 보이는지 확인','고객사(증명서 발급기업)가 수출바우처 수행기관이 아닌지 확인 (수행기관이면 재하청으로 불인정)','계약 1건은 증명서 1건으로만 작성 (한 계약을 여러 건으로 쪼개지 않기)','공동수주 건은 우리 몫의 비율과 공동수주 기업명 확인','세금계산서와 입금 내역이 남아 있는지 확인'],
+ notes:[['warn','주의',['허위 실적을 내면 합격 점수를 받아도 미선정되고, 나중에 발견되면 제재를 받습니다.']]]},
+{t:'사업실적증명서 세트 만들기 (건별)',src:N,left:ref('건별 제출 묶음',ul(['① 사업실적증명서 (고객사 직인)','② 세금계산서(영수)','③ 계약서 (세부 과업 내용 포함)','청구용 세금계산서면 + 입금증빙 (입금자명 보이게)','나라장터 발급 실적증명서면 입금증빙 생략, 계약서는 필요','①~③을 압축해 1건당 파일 1개'])+'<p style="margin:8px 0 0;font-size:13px;color:var(--sub)">여기에 신청 화면의 \'사업실적증명서 요약 총괄표\'를 함께 올립니다.</p>'),
+ lead:'두 분야 각각 따로 만듭니다. 고객사 직인을 받아야 하니 가장 오래 걸리는 작업입니다.',
+ grp:[['양식',['\'사업실적증명서 요약 총괄표\' 양식 받기 (신청 화면 안 양식 다운로드) '+C,'공고문 별첨2 사업실적증명서 양식 준비']],
+ ['증명서에 적을 것',['신청인(우리 회사): 기업명, 대표자, 주소, 사업자등록번호, 담당자, 전화번호 + 회사 직인','지원분야 체크 (전시회/행사/해외영업지원 또는 홍보/광고)','사업(용역)명: 계약서상 사업명 그대로','수행내역: 계약에 따라 수행한 내용을 자세히','계약시작일, 계약종료일','계약금액 (부가세 제외)','공동/단독 수주, 공동이면 공동수주 기업명','입금액: 완료 후 최종 정산받은 금액 (부가세 제외)','고객사 정보: 기업명, 대표자, 주소, 사업자등록번호, 담당자, 전화번호','고객사 주요품목','고객사 수출바우처 참여경험: 참여기업 O/X, 수행기관 O/X','고객사 직인 날인']],
+ ['묶기',['세금계산서(영수) 첨부','계약서(세부 과업 포함) 첨부','청구용 세금계산서면 입금증빙 추가','건별로 압축해 파일 1개로 (파일명에 분야·사업명)','분야별 요약 총괄표 작성 완료']]],
+ notes:[['tip','팁',['제출 서류만으로 분야 유사성이나 과업 이행이 판단되지 않으면 실적으로 인정되지 않습니다. 계약서에 과업이 흐리면 과업지시서·결과보고서 등을 함께 넣는 것을 검토하세요. '+C]]]},
+{t:'수행인력 서류 준비',src:N,left:ref('인력 전문성 (20점)',ul(['상근 직원 중 수출바우처 서비스를 실제 수행할 사람만','인당: 최종 학위증명서 (해외 학위가 영어 외 언어면 번역공증)','인당: 국민연금가입자증명서 (어려우면 국민건강보험 자격득실확인서)','전문자격증은 국내 기술사·변호사·회계사·변리사·세무사·관세사·노무사·법무사만 인정','미제출 시 해당 평가지표 최저점'])),
+ lead:'분야별로 입력하므로, 두 분야에 각각 누구를 넣을지 정해 둡니다.',
+ items:['전시회/행사/해외영업지원 수행인력 명단 확정','홍보/광고 수행인력 명단 확정','인당 정리: 성명, 최종 학위/자격증, 취득 후 해당분야 경력(년), 전문분야','인당 최종 학위증명서 발급 (발급 1개월 이내)','인당 국민연금가입자증명서 발급 (발급 1개월 이내)','해당자만 전문자격증 사본','주민등록번호 등 고유식별정보를 마스킹 (예: 123456-1******)','분야별로 인력 서류를 압축 파일 하나로 묶기','회사 상근인력수(명) 확인']},
+{t:'회사 서류·기본정보 준비',src:N,left:ref('1단계 화면에 넣는 것',ul(['기업명(한글·영문), 사업자등록번호: 회원정보에서 자동 입력','대표자 성명(한글·영문), 휴대전화, 이메일','기업구분(법인/개인), 법인등록번호','사업자등록증 파일 (50MB 이하)','지역, 설립일자, 홈페이지, 본사 전화·팩스·주소','계좌정보: 예금주, 은행, 계좌번호, 통장사본'])),
+ items:['사업자등록증 파일 (PDF 또는 이미지, 50MB 이하)','통장사본 파일','예금주·은행·계좌번호 확인 (대금결제·잔액환불 등 정산용)','대표자 영문 성·이름, 휴대전화, 이메일 확인','법인등록번호, 설립일자, 본사 전화·주소, 홈페이지 주소 확인','최신년도 매출액 확인 (매출액 입력칸이 나오면 사용) '+C,'원클릭 4종이 막힐 때를 대비해 직접 발급 가능 여부 확인: 사업자등록증명, 표준재무제표증명원, 4대사회보험가입자명부, 국세·지방세 완납증명']},
+{t:'서비스 수행계획 미리 쓰기 (분야별)',src:N,left:ref('서비스 수행계획 (30점, 배점이 가장 큼)',ul(['대표 서비스명','서비스 내용: 상세정보, 타깃 고객, 전문성(실무경력·약력), 차별화 역량·비교우위 필수','소요기간(일)','서비스 가격정보: 메뉴판 판매가격 (선정 시 공개) + 견적서/단가표','서비스 성공사례: 소통 방식, 수행 과정, 고객 평가, 이후 유지관리','추가 서비스 목록: 대표 포함 최대 5개, 서비스명 70자 이내 + 가격','사업수행계획서 파일 첨부'])),
+ lead:'화면에 바로 쓰면 길어서 끊기기 쉽습니다. 문서로 먼저 써 두고 붙여넣으세요.',
+ grp:[['전시회/행사/해외영업지원',['대표 서비스명','서비스 내용 (상세·타깃·전문성·차별화)','소요기간(일)','서비스 가격 (부가세 별도 여부 표기)','견적서 또는 단가표 파일','성공사례 (수행경력으로 낸 실적 중에서)','추가 서비스 최대 4개 + 가격 (선택)','수행내용(요약): 과거 수행경험 요약','사업수행계획서 파일']],
+ ['홍보/광고',['대표 서비스명','서비스 내용 (상세·타깃·전문성·차별화)','소요기간(일)','서비스 가격 (부가세 별도 여부 표기)','견적서 또는 단가표 파일','성공사례 (수행경력으로 낸 실적 중에서)','추가 서비스 최대 4개 + 가격 (선택)','수행내용(요약): 과거 수행경험 요약','사업수행계획서 파일']]],
+ notes:[['warn','주의',['성공사례는 서비스 수행경력(실적증명서)으로 낸 실적만 인정됩니다.','가격과 서비스 내용은 선정되면 메뉴판에 공개되니 실제로 팔 가격으로 씁니다.']],['chk','확인 필요',['사업수행계획서 파일의 양식(일반분야 제출양식 등)은 신청 화면의 양식 버튼에서 확인하세요.']]]},
+{t:'가감점 서류 준비',src:N,left:ref('가감점 (해당 시)','<table><tr><th>항목</th><th>서류</th><th>점수</th></tr><tr><td>장애인고용 우수기업</td><td>한국장애인고용공단 우수사업주 인증서</td><td class="n">최대 +1</td></tr><tr><td>지식재산권 보유</td><td>지원분야 관련 특허증·저작권 등록증</td><td class="n">최대 +1</td></tr><tr><td>창업경진대회 입상</td><td>정부·지자체·공공기관 주최, 지원분야 관련 상장</td><td class="n">최대 +1</td></tr><tr><td>혁신형 중소기업/벤처</td><td>경영혁신형 중소기업/벤처기업 인증서</td><td class="n">+1</td></tr><tr><td>전문무역상사</td><td>한국무역협회 지정서</td><td class="n">+1</td></tr><tr><td>불공정거래 시정조치·과징금</td><td>공정위 법 위반사실 확인서 (최근 2년 포함)</td><td class="n">미제출 시 −5</td></tr></table>'),
+ items:['공정거래위원회 법 위반사실 확인서 발급 (조회기간이 신청일 기준 최근 2년 포함, 평가표상 미제출 시 감점)','장애인고용 우수사업주 인증서 (해당 시)','지원분야 관련 특허증·저작권 등록증 (해당 시)','지원분야 관련 창업경진대회 상장 (해당 시)','경영혁신형 중소기업/벤처기업 인증서 (해당 시)','전문무역상사 지정서 (해당 시)','모든 서류가 신청일 기준 유효하고 발급 1개월 이내인지 확인']},
+{t:'공동인증서 발급',src:N,left:ref('사용 가능한 인증서 (공고문)',ul(['범용인증서 또는 용도제한인증서(수출바우처 시스템용)만 가능','개인인증서, 금융결제원 간이인증서, 금융기관 발급 인증서는 불가','발급기관: 한국전자인증, 한국무역정보통신(KTNET), 한국정보인증, 코스콤','소요: 범용 결제일부터 최소 2일, 용도제한 최소 3일, 직접 방문 시 당일'])),
+ lead:'협약서 서명에도 쓰니 회사 명의로 관리합니다.',
+ items:['이미 쓸 수 있는 범용/용도제한 인증서가 있는지 확인','없으면 발급기관 한 곳에서 범용 또는 용도제한(수출바우처용) 신청','발급 완료 후 PC 또는 USB에 저장','비밀번호 기록 (대소문자 구분)','사이트 상단 [인증서 안내]에서 안내 내용 확인']},
+{t:'회원가입·로그인',src:N,left:'',
+ lead:'회사 계정이 이미 있으면 로그인만 하고 넘어가세요. 가입은 실제 화면 안내 순서를 따르면 됩니다.',
+ items:['회사 계정이 이미 있는지 확인 (마스터 계정 보유자 확인)','없으면 상단 [회원가입]으로 기업 회원 가입 '+C,'가입 과정의 본인인증·인증서 등록 진행 '+C,'로그인 후 상단에 "OOO님 환영합니다"가 보이는지 확인','마이페이지 메뉴 확인: 내 정보관리, 기업정보 수정, 사업신청 및 선정 현황, 마스터변경신청'],
+ notes:[['chk','확인 필요',['기업명·사업자등록번호는 신청서에 회원정보로 자동 입력됩니다. 가입 때 정확히 넣어야 합니다.']]]},
+{t:'접수 일정 확인',src:N,left:ref('선정 차수 (2025.1 공고 기준)','<table><tr><th>차수</th><th>신청월</th><th>평가월</th><th>결과 발표</th></tr><tr><td>1차</td><td>12월, 1월</td><td>2월</td><td>2월 28일</td></tr><tr><td>2차</td><td>2월, 3월</td><td>4월</td><td>4월 30일</td></tr><tr><td>3차</td><td>4월, 5월</td><td>6월</td><td>6월 30일</td></tr><tr><td>4차</td><td>6월, 7월</td><td>8월</td><td>8월 31일</td></tr><tr><td>5차</td><td>8월, 9월</td><td>10월</td><td>10월 31일</td></tr><tr><td>6차</td><td>10월, 11월</td><td>12월</td><td>12월 31일</td></tr></table>'),
+ items:['커뮤니티 > 공지사항에서 최신 수행기관 모집공고 확인 (2026년 이후 공고가 있으면 구비서류·일정 대조)','이번 신청이 몇 차에 들어가는지 확인 (12월 신청 → 1차, 2월 말 발표)','서류 발급일이 제출일 기준 1개월 이내가 되도록 발급 일정 잡기','준비 단계를 모두 체크했으면 2단계(신청하기) 탭으로 이동']}
+]},
+{id:'apply',name:'2. 신청하기',sub:'화면별로 따라 입력',desc:'로그인한 뒤 화면 순서대로 진행합니다. 중간에 끊기면 [임시저장]을 쓰되, 임시저장만으로는 신청되지 않습니다.',steps:[
+{t:'메인 화면 → [수행기관 신청하기]',src:V,img:'v01',cap:'메인 화면 가운데 [수행기관 신청하기]',
+ items:['로그인 상태인지 확인 (상단에 "OOO님 환영합니다")','메인 화면의 [수행기관 신청하기] 클릭 (상단 사업안내 > 수행기관 신청으로도 진입 가능)','"수행기관 신규 사업신청" 화면과 "1단계 – 기업정보 확인" 표시 확인']},
+{t:'1단계 · 기업 기본정보',src:V,img:'v02',cap:'기업 기본 정보 입력 영역',
+ lead:'* 표시는 모두 필수입니다.',
+ items:['상단 안내 2줄 읽기 (필수 항목 / 임시저장 후 다시 쓸 때 사업자등록증·매출액 서류 재업로드)','자동 입력된 기업명(한글·영문)과 사업자등록번호가 맞는지 확인','대표자성명(한글) 입력','대표자성명(영문) 성·이름 입력','대표자 휴대전화 입력','대표자 이메일 입력','기업구분 선택 (법인/개인)','법인등록번호 입력','사업자등록증(본사) [파일 업로드] (50MB 이하) → 파일명 표시 확인','지역 선택','설립일자 확인','홈페이지 주소 입력 (선택)','전화번호(본사) 입력, 팩스(선택)','주소: [주소검색] → 상세주소 입력'],
+ notes:[['warn','주의',['임시저장 후 다시 들어와 작성할 때는 사업자등록증과 매출액 칸 서류를 다시 올려야 정상 진행됩니다.']]]},
+{t:'1단계 · 원클릭 기업정보',src:V,img:'v03',cap:'원클릭 서류제출 버튼과 정보 제공 동의',
+ items:['오른쪽 [원클릭 민원증명 제출 - 매뉴얼 (KOTRA-나이스평가정보).pdf] 내려받아 먼저 읽기','[원클릭 서류제출 (바로가기 버튼 클릭)] 클릭','원클릭 화면에서 4종 제출: ① 사업자등록증명 ② 표준재무제표증명원 ③ 4대보험 가입자 명부 ④ 국세 및 지방세 납세 증명 '+C,'제출을 마치고 신청 화면으로 돌아오기','"원클릭 기업정보 제공 동의 안내" 읽기 (선정 시 설립년도·매출액·종업원수·기업신용평가등급 공개)','동의여부에서 [동의] 선택'],
+ notes:[['warn','원클릭이 안 될 때',['2단계 신청서의 "선택서류 첨부 > 기타"란에 4종을 직접 발급해 첨부합니다. 아무것도 내지 않으면 해당 평가지표가 최저점입니다.','문의: 02-3771-1100 (화면 표기)']],['tip','참고',['인력 규모, 신용등급, 유동비율(총 30점)은 원클릭 제출 정보로 평가됩니다.']]]},
+{t:'1단계 · 계좌정보 → [다음]',src:V,img:'v04',cap:'계좌정보 입력 후 [다음]',
+ items:['예금주 입력','은행 선택 + 계좌번호 입력','통장사본 [파일 업로드] → 파일명 표시 확인','화면 위로 올려 1단계 필수 항목 빠진 곳이 없는지 확인','[다음] 클릭']},
+{t:'1단계 완료 알림',src:V,img:'v05',cap:'"1단계-기업정보 입력 확인" 알림',
+ items:['알림 문구 확인: 2단계 작성 후 하단 "제출"을 눌러야 신청 완료','[확인] 클릭 → 2단계 신청서 작성으로 이동']},
+{t:'2단계 · 신청인 정보',src:V,img:'v06',cap:'2단계 신청서 작성 상단',
+ items:['상단 안내 확인: 고유식별정보(주민번호 등)는 마스킹','신청인 성명 입력 (수출바우처 사업 담당자)','연락처 입력','이메일 입력','직위 입력','담당자가 더 있으면 [+추가]','안내 문구 확인: 복수 분야는 지원 서비스 분야 우측 [추가], 서비스수행계획서는 분야별로 각각, 최대 3개 분야']},
+{t:'2단계 · 지원 서비스 분야 선택 (1지망)',src:V,img:'v07',cap:'[지원분야 선택] 버튼과 우선순위',
+ items:['[지원분야 선택] 클릭','목록에서 1지망 분야 선택 (전시회/행사/해외영업지원 또는 홍보/광고) '+C,'입력칸에 선택한 분야명이 표시되는지 확인','우선순위 (  )지망에 1 입력'],
+ notes:[['tip','팁',['목록에서 "전시회/행사/해외영업지원", "홍보/광고" 분야명을 정확히 골라 주세요.']]]},
+{t:'2단계 · 인력 전문성',src:V,img:'v08',cap:'인력 전문성 표와 파일첨부',
+ items:['성명 입력','최종 학위/자격증 입력','학위/자격 취득 후 해당분야 경력(년) 입력','전문분야 입력','인원이 더 있으면 표 오른쪽 [추가]로 행 추가','[파일 업로드]: 인력별 최종 학위증명서 + 국민연금가입자증명서 (압축 파일 가능)','전문자격증 보유자는 자격증도 추가','업로드된 파일명 확인'],
+ notes:[['warn','주의',['상근 직원 중 수출바우처 서비스를 수행할 직원만 입력합니다. 증명서를 내지 않으면 해당 평가지표가 최저점입니다.']]]},
+{t:'2단계 · 서비스 수행경력 (사업실적증명서)',src:V,img:'v09',cap:'서비스 수행경력 입력란',
+ items:['수행내용(요약): 이 분야의 과거 수행경험 요약 붙여넣기','[파일 업로드]: 사업실적증명서 요약 총괄표','[파일 업로드]: 건별 압축 파일 (실적증명서 + 세금계산서 + 계약서 + 필요 시 입금증빙)','업로드된 파일명과 건수가 맞는지 확인']},
+{t:'2단계 · 서비스 수행계획 ① 대표 서비스',src:V,img:'v10',cap:'서비스 수행계획 상단',
+ items:['대표 서비스명 입력','서비스 내용 입력 (상세정보, 타깃 고객, 전문성, 차별화 역량·비교우위)','소요기간(일) 입력']},
+{t:'2단계 · 서비스 수행계획 ② 가격·성공사례',src:V,img:'v11',cap:'서비스 가격정보와 성공사례',
+ items:['서비스 가격정보 입력 (예: 1,050,000원(부가세 10% 별도))','견적서 또는 단가표 [파일 업로드]','서비스 성공사례 입력 (소통 방식, 수행 과정, 고객 평가, 이후 유지관리)','성공사례가 수행경력에 낸 실적 중 하나인지 다시 확인']},
+{t:'2단계 · 서비스 수행계획 ③ 추가 서비스·계획서',src:V,img:'v12',cap:'추가 서비스 목록과 파일첨부',
+ items:['추가 서비스 목록 입력 (선택, 최대 4개, 서비스명 70자 이내 + 가격)','파일첨부에 사업수행계획서 [파일 업로드]','업로드된 파일명 확인'],
+ notes:[['tip','참고',['대표 서비스만 메뉴판에 등록할 거면 추가 서비스 목록은 비워도 평가상 불이익이 없다고 화면에 안내돼 있습니다.']]]},
+{t:'2단계 · 인력규모',src:V,img:'v13',cap:'인력규모 상근인력수',
+ items:['상근인력수(명) 입력']},
+{t:'2단계 · 선택서류 첨부 (가감점)',src:V,img:'v14',cap:'선택서류 첨부 항목',
+ items:['법위반사실확인서 (공정위) 업로드','장애인고용 우수 인증서 (해당 시)','지식재산권 보유: 특허증·저작권 등록증 (해당 시)','창업경진대회 입상 상장 (해당 시)','혁신형 중소기업/벤처기업 인증서 (해당 시)','전문무역상사 지정서 (해당 시)','기타: 원클릭 제출이 안 됐다면 4종 서류 업로드'],
+ notes:[['chk','확인 필요',['인력규모와 선택서류가 분야별로 반복되는지, 신청서 전체에 한 번인지 실제 화면에서 확인하세요.']]]},
+{t:'2단계 · 두 번째 분야 추가 (2지망)',src:V,img:'v08',cap:'지원 서비스 분야 우측 [+추가]',
+ lead:'두 번째 분야를 넣지 않고 제출하면 다시 추가할 수 없습니다.',
+ items:['지원 서비스 분야 영역 오른쪽 [+추가] 클릭','새로 생긴 분야 영역에서 [지원분야 선택] → 2지망 분야 선택','우선순위에 2 입력','인력 전문성 입력 + 파일 업로드 (이 분야 인력)','서비스 수행경력: 수행내용 요약 + 요약 총괄표 + 건별 압축 파일 (이 분야 실적)','서비스 수행계획: 대표 서비스명, 서비스 내용, 소요기간','가격정보 + 견적서/단가표, 성공사례','추가 서비스 목록(선택) + 사업수행계획서 파일','분야 영역이 2개 모두 보이는지 확인 (영역 왼쪽 [삭제]를 잘못 누르지 않기)','지금까지 내용을 [임시저장]']},
+{t:'2단계 · 동의서 체크',src:V,img:'v15',cap:'동의서 체크박스',
+ items:['기업(신용)정보 수집·이용·제공·조회 동의서 읽고 [동의] 체크 (필수)','개인(신용)정보 수집·이용·제공·조회 동의서 읽고 [동의] 체크 (필수)','부패방지서약서 읽고 동의 '+C,'특수관계기업 여부 등 확인서가 화면에 있으면 확인 후 동의 '+C]},
+{t:'제출',src:M,img:'m7-07',cap:'제출 → 확인 → 신청 완료 (2022 매뉴얼 화면)',
+ items:['제출 전 최종 점검: 필수(*) 항목, 분야 2개, 모든 파일 업로드','하단 [제출] 클릭','"진행하시겠습니까?" 창에서 회사명·신청자명 확인 후 [확인]','"신청이 완료되었습니다." 메시지에서 [확인]'],
+ notes:[['warn','주의',['[임시저장]만 누른 상태로는 신청되지 않습니다.','필수서류를 빠뜨리면 보완 요청 없이 선정에서 제외됩니다.']]]},
+{t:'신청 완료 확인',src:V,img:'v16',cap:'마이페이지 > 사업신청 및 선정 현황',
+ items:['상단 [마이페이지] → [사업신청 및 선정 현황] 클릭','신청한 두 분야가 각각 행으로 보이는지 확인','진행상태가 "신청완료"인지 확인 ("임시저장"이면 아직 제출 안 된 것)','화면을 캡처해 내부 공유·보관'],
+ notes:[['tip','수정·취소',['신청기간 안에는 수정할 수 있습니다.','신청 취소는 "신청완료" 상태일 때만 됩니다. 취소하면 작성 내용이 모두 지워져 처음부터 다시 입력해야 합니다.','평가가 "진행중"·"검토중"이 되면 취소할 수 없습니다.']]]}
+]},
+{id:'after',name:'3. 선정 이후',sub:'협약·등록·활동',desc:'결과 발표부터 협약, 서비스 등록, 실제 수행과 정산까지입니다. 협약은 인증서로 서명합니다.',steps:[
+{t:'평가 결과 기다리기',src:N,left:ref('평가 기준 (60점 이상이면 선정, 절대평가)','<table><tr><th>항목</th><th>근거</th><th>배점</th></tr><tr><td>참여인력 경력지수</td><td>학위·국민연금 증명서</td><td class="n">20</td></tr><tr><td>서비스 수행경력</td><td>최근 3년 사업실적증명서</td><td class="n">20</td></tr><tr><td>서비스 수행계획</td><td>서비스수행계획서</td><td class="n">30</td></tr><tr><td>조직규모</td><td>원클릭 제출 정보</td><td class="n">10</td></tr><tr><td>기업신용평가등급</td><td>원클릭 제출 정보</td><td class="n">10</td></tr><tr><td>유동비율</td><td>원클릭 제출 정보</td><td class="n">10</td></tr><tr><td>가감점</td><td>선택서류</td><td class="n">+1~ / −5</td></tr></table>'),
+ items:['이번 신청 차수의 결과 발표일 확인 (12~1월 신청 → 2월 말)','결과 발표일에 커뮤니티 > 공지사항 확인','평가 중에는 보완 요청이 없으니 따로 연락을 기다리지 않기']},
+{t:'선정 여부 확인',src:V,img:'v16',cap:'진행상태 "선정", 협약일자 표시',
+ items:['[마이페이지] → [사업신청 및 선정 현황]','분야별 진행상태가 "선정"인지 확인','협약일자(2년)와 일련번호 확인','미선정 분야가 있으면 다음 차수 재신청 여부 결정']},
+{t:'수행기관 지원시스템 들어가기',src:V,img:'v17',cap:'우측 상단 [수행기관]',
+ lead:'협약 체결은 결과 발표 다음 달(홀수월) 첫째~둘째 주에 진행됩니다.',
+ items:['로그인 후 우측 상단 [수행기관] 클릭','관리기관이 협약서를 보냈으면 자동으로 다음 팝업이 뜨는지 확인']},
+{t:'관리지침·정산가이드 동의',src:V,img:'v18',cap:'관리지침 및 운영기관별 정산지침/정산가이드 확인 팝업',
+ items:['팝업 문구 읽기 (지침 미숙지로 인한 불이익은 수행기관 책임)','첨부 1. 수출지원기반활용사업 관리지침 전문 내려받아 보관','첨부 2. KOTRA 정산가이드 내려받아 보관','첨부 3. 중소벤처기업진흥공단 수출바우처 정산가이드 내려받아 보관','"협약 및 지침 내용을 확인하였으며 이에 동의합니다." 체크']},
+{t:'협약서 내용 확인',src:V,img:'v19',cap:'협약서 약관',
+ items:['협약서 끝까지 스크롤하며 읽기','제3조 수행 서비스 카테고리가 선정된 분야와 맞는지 확인','제4조 협약기간 확인','(수행기관) 대표 서명란 체크']},
+{t:'[서명하기]',src:V,img:'v20',cap:'동의 체크 후 [서명하기]',
+ items:['하단 "협약 내용을 확인하였으며 이에 동의합니다." 체크','필요하면 [인쇄하기]로 보관','[서명하기] 클릭']},
+{t:'인증서 서명 → 협약대기',src:M,img:'m16-16',cap:'인증서 선택과 협약대기 안내 (2022 매뉴얼 화면)',
+ items:['인증서 선택 창에서 회사 인증서(범용/용도제한) 선택','인증서 비밀번호 입력 (대소문자 구분) → [확인]','"협약대기" 안내 확인: 관리기관 확인까지 약 3일(영업일)','관리기관 서명 후 협약 완료되었는지 다시 접속해 확인'],
+ notes:[['chk','확인 필요',['인증서 창과 협약대기 안내는 2022년 화면입니다. 지금 화면과 다를 수 있습니다.']]]},
+{t:'협약 완료 확인 · 지원시스템',src:M,img:'m20-20',cap:'수행기관 지원시스템 (2022 매뉴얼 화면)',
+ items:['[마이페이지] → [사업신청 및 선정 현황]에서 협약서 아이콘으로 협약서 확인','[수행기관]으로 지원시스템 접속','[서비스진행상황] 메뉴 위치 확인 (참여기업 서비스 요청·계약·진행·완료)','[바우처정산] 메뉴 위치 확인 (정산요청·보완·승인·입금)','지원시스템의 사용자 매뉴얼·동영상 매뉴얼 위치 확인']},
+{t:'수행기관 교육 이수',src:N,left:ref('교육 관련 (공고문)',ul(['협약 체결 후 정산지침·교육: 총괄수행기관 진행','청렴교육 이수와 정기 실태점검 협조 의무','교육 미이수는 협약 연장 불가(협약 종료) 사유','이수 기준은 포털 공지사항에 별도 공지'])),
+ items:['정산지침 교육 일정 확인 (총괄수행기관 안내)','정산지침 교육 이수','청렴교육 이수','공지사항에서 교육 이수 기준 확인','교육 이수 증빙 보관 '+C]},
+{t:'메뉴판에 서비스 등록 → 공개',src:N,left:ref('등록 일정 (공고문)',ul(['서비스 등록: 홀수월 둘째~셋째 주 (홈페이지)','등록 서비스 검토: 총괄수행기관','비공개 → 공개 전환: 짝수월 1일부터, 수행기관이 직접'])),
+ lead:'등록 표준을 지키지 않거나 정보가 부족하면 판매할 수 없습니다.',
+ items:['등록 전 KOTRA·중진공 정산가이드 숙지 (두 기관 가이드가 다름)','공지사항의 "[필독] 수행기관 서비스 등록 안내" 확인 '+C,'분야별로 서비스 등록 (신청 때 쓴 대표·추가 서비스 기준) '+C,'공개 정보 입력: 가격, 포트폴리오, 인력전문성','총괄수행기관 검토 결과 확인, 보완 요청 시 수정','짝수월 1일 이후 비공개 → 공개로 직접 전환','메뉴판에서 우리 서비스가 검색되는지 확인'],
+ notes:[['tip','참고',['재무정보(매출액·종업원수·신용등급)와 서비스 정보(가격·포트폴리오·인력전문성)는 메뉴판에 공개됩니다.']]]},
+{t:'서비스 수행과 정산',src:N,left:ref('정산 공통 규칙 (KOTRA·중진공)',ul(['서비스 완료일부터 1개월 안에 운영기관에 정산 요청','보완 요청을 받으면 2주 안에 증빙 보완','보완은 최대 3회, 불성실하면 정산 거절','정산 지침을 어기면 정산 거절·부분 정산']))+ref('제재 대상 (관리지침 제28조의2)',ul(['페이백, 허위 결과물','국고 중복 정산','운영기관 사전 동의 없는 재하청','→ 참여제한, 수수료 환수, 형사고발'])),
+ items:['참여기업 서비스 요청을 [서비스진행상황]에서 확인하고 처리 '+C,'수임한도(최신년도 매출액 1배) 안에서 수임하는지 관리','운영기관 사전 동의 없이 재하청하지 않기','서비스 결과물과 증빙을 정산가이드 기준으로 준비','홍보/광고는 자료실의 "홍보/광고 분야 6대 주요 플랫폼별 정산 제출자료 매뉴얼" 확인','서비스 완료일부터 1개월 안에 [바우처정산]에서 정산 요청','보완 요청은 2주 안에 처리 (최대 3회)','운영기관별 연말 정산 마감일 공지 확인','참여기업 만족도 관리 (저평가는 협약 종료 사유)']},
+{t:'협약 유지·연장',src:N,left:ref('협약 연장 (공고문)',ul(['협약기간 2년 (상반기 선정은 만료년도 6.30, 하반기 선정은 12.31까지)','연장 시기: 상반기 5월, 하반기 11월 (공지사항 예고 후)','연장 불가: 교육 미이수, 서비스 미수임, 만족도 저평가, 시정조치·서비스 임시중지 이력','중도 해지는 가능하지만 기존 협약기간 동안 재신청 제한'])),
+ items:['협약 만료일 캘린더 등록','협약 기간 중 서비스 수임 실적 만들기 (미수임은 연장 불가)','교육 이수 상태 유지','시정조치·임시중지 받지 않도록 정산·결과물 관리','관리기관 실태점검에 협조','연장 시기(5월/11월) 공지사항 확인 후 연장 절차 진행']}
+]}];
+
+
+const KEY='ev-guide-v1',POS='ev-guide-pos';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const CHK='<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.3l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* 화면 목록 만들기: 그룹은 화면을 나누고, 7개 넘는 목록도 나눔 */
+const SC=[];const LIM=window.innerWidth>=1000?12:7;
+PH.forEach((p,pi)=>p.steps.forEach((s,si)=>{
+ const groups=s.grp?s.grp:[['',s.items]];let k=0;const parts=[];
+ groups.forEach(g=>{const ids=g[1].map(()=>`${p.id}-${si}-${k++}`);
+  const n=Math.ceil(g[1].length/LIM),size=Math.ceil(g[1].length/n);
+  for(let j=0;j<n;j++)parts.push({sub:g[0]+(n>1?(g[0]?' ':'')+`(${j+1}/${n})`:''),items:g[1].slice(j*size,(j+1)*size),ids:ids.slice(j*size,(j+1)*size)})});
+ parts.forEach((pt,j)=>SC.push({pi,title:s.t,sub:pt.sub,lead:j===0?s.lead:'',img:s.img,cap:s.cap,src:s.src,left:!s.img?s.left:'',notes:j===parts.length-1?s.notes:null,items:pt.items,ids:pt.ids}));
+}));
+const phaseScreens=pi=>SC.map((s,i)=>[s,i]).filter(x=>x[0].pi===pi);
+const done=s=>s.ids.every(id=>st[id]);
+const cntP=pi=>{let t=0,d=0;phaseScreens(pi).forEach(([s])=>s.ids.forEach(id=>{t++;if(st[id])d++}));return[d,t]};
+
+const app=document.getElementById('app'),side=document.getElementById('side');
+const nm=pi=>PH[pi].name.replace(/^\d\.\s*/,'');
+let curI=-1;
+function totals(){let T=0,D=0;PH.forEach((_,pi)=>{const[d,t]=cntP(pi);D+=d;T+=t});return[D,T]}
+const go=i=>{const el=document.getElementById('s'+i);if(el)el.scrollIntoView({behavior:'smooth'})};
+
+function sidebar(){
+ const[D,T]=totals(),pc=T?Math.round(D/T*100):0;
+ const curPi=curI>=0?SC[curI].pi:-1;
+ side.innerHTML=`<button class="logo" data-top>수행기관 등록 따라하기</button><div class="sp"><div class="track"><i style="width:${pc}%"></i></div>${pc}%</div><button class="jump" data-jump>안 끝난 곳으로 이동</button>`+
+ PH.map((p,pi)=>{const[d,t]=cntP(pi);
+  let h=`<button class="nav phase ${d===t?'ok':''}" data-ph="${pi}"><span class="d">${CHK}</span><span><b>${p.name}</b></span><span style="margin-left:auto;font-size:13px;color:var(--sub)">${d}/${t}</span></button>`;
+  if(pi!==curPi)return h;
+  const steps=[];phaseScreens(pi).forEach(([s,i])=>{let g=steps.find(x=>x.t===s.title);if(!g){g={t:s.title,list:[]};steps.push(g)}g.list.push([s,i])});
+  return h+'<div class="sub">'+steps.map(g=>{const ok=g.list.every(x=>done(x[0])),cur=g.list.some(x=>x[1]===curI);
+   return `<button class="nav ${ok?'ok':''} ${cur?'cur':''}" data-go="${g.list[0][1]}"><span class="d">${CHK}</span><span>${g.t}</span></button>`}).join('')+'</div>';
+ }).join('');
+ const c=side.querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'});
+}
+function heroHTML(){
+ return `<section class="scr hero" id="top"><h1>수출바우처 수행기관,<br>하나씩 같이 등록해요</h1><p>전시회/행사/해외영업지원 · 홍보/광고 분야 신청부터 선정 후 활동까지</p>
+ <div class="big"><b id="hpct">0%</b><span id="hcnt"></span></div><div class="htrack"><i id="hbar"></i></div>
+ <div class="homecta"><button class="btn" style="width:100%" data-jump>시작하기</button></div>
+ <div class="cards">${PH.map((p,pi)=>`<button class="card" data-ph="${pi}"><span class="n">${pi+1}</span><span><h3>${nm(pi)}</h3><p>${p.sub} · ${p.steps.length}개 항목</p></span><span class="r" data-pc="${pi}"></span></button>`).join('')}</div>
+ <div class="foot"><div><b>막히면 여기로</b><ul>
+ <li>전시회/행사/해외영업지원: 중소벤처기업인증원 02-2113-7520</li>
+ <li>홍보/광고: 한국디지털광고협회 02-2144-4431</li>
+ <li>원클릭 서류제출: 02-3771-1100</li>
+ <li>사업 전반: KOTRA 수출바우처팀 02-6004-8400</li></ul></div>
+ <div><b>기준 자료</b><ul><li>수행기관 모집공고 (2025.1.15)</li><li>KOTRA 영상 「수행기관 신청 및 협약」 (2025.12)</li><li>통합시스템 매뉴얼 (2022)</li></ul>
+<button class="link" id="reset">처음부터 다시 하기</button></div></div></section>`;
+}
+function scrHTML(i){
+ const s=SC[i],ps=phaseScreens(s.pi),pos=ps.findIndex(x=>x[1]===i)+1,p=PH[s.pi];
+ const shot=s.img?`<div class="shot"><img src="img/${s.img}.jpg" alt="" data-zoom="img/${s.img}.jpg"><small>${s.src==='m'?'2022년 매뉴얼 화면 · 지금과 다를 수 있어요':'KOTRA 영상 화면'}</small></div>`:'';
+ const notes=(s.notes||[]).map(n=>`<div class="box ${n[0]}"><b>${n[1]}</b><ul>${n[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+ const phead=pos===1?`<div class="phead" id="ph${s.pi}"><div class="eyebrow">${s.pi+1}단계</div><h2>${nm(s.pi)}</h2><p>${p.desc}</p></div>`:'';
+ const last=i===SC.length-1;
+ return `${phead}<section class="scr" id="s${i}" data-i="${i}">
+ <div class="eyebrow">${p.name} · ${pos}/${ps.length}</div><h1>${s.title}${s.sub?` <span style="color:var(--sub);font-size:.7em;font-weight:700">${s.sub}</span>`:''}</h1>${s.lead?`<p class="lead">${s.lead}</p>`:''}
+ <div class="two ${s.img?'':s.left?'noimg':'solo'}">
+  ${s.img||s.left?`<div class="lc">${shot}${!s.img&&s.left?`<div class="box">${s.left}</div>`:''}</div>`:''}
+  <div class="panel"><div class="list">${s.items.map((t,k)=>`<label class="it"><input type="checkbox" data-id="${s.ids[k]}" ${st[s.ids[k]]?'checked':''}><span class="dot">${CHK}</span><span class="tx">${t}</span></label>`).join('')}</div>
+  ${notes}<div class="pnav">${i>0?`<button class="btn sec" data-go="${i-1}">이전</button>`:''}${last?'':`<button class="btn" data-go="${i+1}">다음</button>`}</div><div class="hint" data-hint="${i}"></div></div>
+ </div></section>`;
+}
+function refresh(){
+ const[D,T]=totals(),pc=T?Math.round(D/T*100):0;
+ const e=id=>document.getElementById(id);
+ if(e('hpct')){e('hpct').textContent=pc+'%';e('hcnt').textContent=`${D} / ${T}개 완료`;e('hbar').style.width=pc+'%'}
+ PH.forEach((_,pi)=>{const[d,t]=cntP(pi),el=document.querySelector(`[data-pc="${pi}"]`);if(el){el.textContent=`${d}/${t}`;el.closest('.card').classList.toggle('done',d===t)}});
+ SC.forEach((s,i)=>{const h=document.querySelector(`[data-hint="${i}"]`);if(h){const l=s.ids.filter(id=>!st[id]).length;h.textContent=l?`${l}개 남았어요`:'이 화면은 다 끝났어요';h.classList.toggle('ok',!l)}});
+ sidebar();
+}
+app.innerHTML=heroHTML()+SC.map((_,i)=>scrHTML(i)).join('');
+refresh();
+
+const secs=[...document.querySelectorAll('.scr[data-i]')];
+function spy(){
+ const y=window.innerHeight*0.35;let cur=-1;
+ for(const s of secs){if(s.getBoundingClientRect().top<=y)cur=+s.dataset.i;else break}
+ if(cur!==curI){curI=cur;sidebar()}
+}
+let tk=false;window.addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{spy();tk=false})}},{passive:true});spy();
+
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.checked)st[id]=1;else delete st[id];save();refresh()});
+document.addEventListener('click',e=>{
+ const q=sel=>e.target.closest(sel);let t;
+ if(t=q('[data-zoom]')){document.getElementById('lbImg').src=t.dataset.zoom;document.getElementById('lb').classList.add('on');return}
+ if(q('#lb')){document.getElementById('lb').classList.remove('on');return}
+ if(q('[data-top]')){window.scrollTo({top:0,behavior:'smooth'});return}
+ if(q('[data-jump]')){const f=SC.findIndex(s=>!done(s));go(f<0?0:f);return}
+ if(t=q('[data-ph]')){const pi=+t.dataset.ph,el=document.getElementById('ph'+pi);if(el)el.scrollIntoView({behavior:'smooth'});return}
+ if(t=q('[data-go]')){go(+t.dataset.go);return}
+ if(q('#reset')){document.getElementById('dlg').classList.add('on');return}
+});
+document.getElementById('dNo').onclick=()=>document.getElementById('dlg').classList.remove('on');
+document.getElementById('dYes').onclick=()=>{st={};save();document.querySelectorAll('.it input').forEach(x=>x.checked=false);refresh();document.getElementById('dlg').classList.remove('on')};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){document.getElementById('lb').classList.remove('on');document.getElementById('dlg').classList.remove('on');return}
+ if(document.querySelector('.lb.on,.dlg.on'))return;
+ if(e.key==='ArrowRight'){e.preventDefault();go(Math.min(curI+1,SC.length-1))}
+ else if(e.key==='ArrowLeft'&&curI>0){e.preventDefault();go(curI-1)}
+});
+}
+</script>
+</body>
+</html>
